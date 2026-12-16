@@ -1,0 +1,2270 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1.2in]{geometry}
+\usepackage{amssymb}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{question}[theorem]{Question}
+\newtheorem*{theoremA}{Theorem A}
+\newtheorem*{theoremB}{Theorem B}
+\newtheorem*{corollaryB}{Corollary B.1}
+\newtheorem*{theoremC}{Theorem C}
+\newtheorem*{theoremCp}{Theorem C$'$}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{hypothesis}[theorem]{Hypothesis}
+\newtheorem{setting}[theorem]{Setting}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+\numberwithin{table}{section}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\fS}{\mathfrak{S}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\HL}[1]{\mathrm{HL}(#1)}
+\newcommand{\Pm}{P^{-}}
+\newcommand{\lean}[1]{\texttt{#1}}
+
+\begin{document}
+
+\title[The alternating prime series of Erd\H{o}s]{The alternating prime series of Erd\H{o}s
+under Kuperberg's conjecture, and an unconditional analogue for rough integers}
+
+\author{Adam Haytoumi}
+\email{ahaytoumi97@gmail.com}
+
+\subjclass[2020]{Primary 11N05; Secondary 11N35, 11N36, 40A05}
+\keywords{Alternating series, prime tuples conjecture, random sieve model, parity of the
+prime counting function, rough numbers, Brun--Hooley sieve}
+
+\begin{abstract}
+Erd\H{o}s asked whether the series $\sum_{n \ge 1} (-1)^n n/p_n$ converges, where $p_n$ is
+the $n$th prime. Tao proved that it does, assuming a uniform Hardy--Littlewood prime
+tuples conjecture for tuples of size up to $(\log\log x)^{A}$ with $A = 5$, and remarked
+that any exponent $A > 4$ would suffice. We show that any $A > 2$ suffices. In particular
+the conjecture in the form stated by Kuperberg, which has $A = 3$, implies that the series
+of Erd\H{o}s converges. The gain comes from the random sieve model of Banks, Ford and Tao.
+We stop the sieve at the prime $w$ at which half of the remaining sifting density is used,
+and show that the parity bias of the fully sifted set equals the probability that the
+half-sifted set is empty, up to a negligible error. This improves Tao's bound
+$O(\lambda^{-1/2})$ for the bias to $1/(2\lambda) + O(x^{-1/4})$. The same argument, with
+the prime tuples conjecture replaced by an explicit Brun--Hooley sieve of growing
+dimension, gives an unconditional analogue for the integers $m$ with no prime factor below
+$\exp(\log m/(\log\log m)^{C})$. If $q_n$ denotes the $n$th such integer, the
+density-normalised series $\sum_{n} (-1)^n n/(q_n (\log\log q_n)^{C})$ converges for every
+$C > 2$, although its terms are not monotone. The sieve is proved here in full, for all
+$C > 2$, and no form of the fundamental lemma is quoted from the literature. The elementary
+reductions are formalised in Lean~4.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+\subsection{The problem}
+
+Let $p_n$ denote the $n$th prime and let $\pi(x)$ be the number of primes up to $x$. The
+letter $p$ always denotes a prime. The following question of Erd\H{o}s is recorded as
+Problem~E7 in Guy's book \cite[p.~203]{Guy} and as Problem~15 in \cite{EP15}; see also
+\cite{Erdos}.
+
+\begin{question}\label{q:erdos}
+Does the series $\displaystyle\sum_{n=1}^{\infty} \frac{(-1)^n n}{p_n}$ converge?
+\end{question}
+
+The terms $n/p_n$ tend to zero by Chebyshev's bound. The alternating series test does not
+apply, because the terms are not monotone. Write $g_n = p_{n+1} - p_n$. Then
+\begin{equation}\label{eq:monotone}
+\frac{n+1}{p_{n+1}} > \frac{n}{p_n} \quad\Longleftrightarrow\quad g_n < \frac{p_n}{n}.
+\end{equation}
+Here $p_n/n \to \infty$, while $g_n$ is bounded for infinitely many $n$ by Zhang's
+theorem \cite{Zhang}. So the terms increase infinitely often. Question~\ref{q:erdos} asks
+whether the gap $g_n$ is, in a weak sense, uncorrelated with the parity of $n$.
+
+It is an observation of Said (see \cite[Sections 1 and 2]{Tao}) that Question~\ref{q:erdos} is
+equivalent to the convergence of the series
+\begin{equation}\label{eq:said}
+\sum_{m=2}^{\infty} \frac{(-1)^{\pi(m)}}{m \log m}.
+\end{equation}
+Throughout the paper we write
+\[
+\sigma(m) = (-1)^{\pi(m)}, \qquad E(x) = \sum_{2 \le m < x} \sigma(m).
+\]
+By partial summation, both series converge as soon as
+$E(x) \ll x/(\log\log x)^{1+\delta}$ for some $\delta > 0$; see
+Proposition~\ref{prop:criterion}. Unconditionally, only
+$|E(x)| \le (\tfrac{31}{32} + o(1))\, x$ is known \cite{ChungLi, Alboiu}; see
+\cite[Remark~3.4]{Tao}.
+
+\subsection{The theorem of Tao}
+
+Let $\cP$ be the set of primes. For a finite set $\cH$ of integers and a prime $p$, let
+$\nu_{\cH}(p)$ be the number of residue classes modulo $p$ that meet $\cH$. The singular
+series of $\cH$ is
+\[
+\fS(\cH) = \prod_{p} \Bigl(1 - \frac{\nu_{\cH}(p)}{p}\Bigr) \Bigl(1 - \frac1p\Bigr)^{-|\cH|}.
+\]
+The set $\cH$ is \emph{admissible} if $\nu_{\cH}(p) < p$ for all $p$, that is, if
+$\fS(\cH) > 0$.
+
+\begin{hypothesis}[$\HL{A}$]\label{hyp:HL}
+Let $A > 0$. There are constants $\eps > 0$ and $C_{\mathrm{HL}} > 0$ such that for all
+$x \ge 10$, all integers $1 \le k \le (\log\log x)^{A}$, and all sets
+$\cH = \{h_1, \dots, h_k\} \subset [0, \log^2 x]$ of $k$ distinct integers,
+\begin{equation}\label{eq:HL}
+\Bigl| \sum_{n \le x} \ind_{\cP}(n + h_1) \cdots \ind_{\cP}(n + h_k)
+ - \fS(\cH) \int_2^x \frac{dt}{\log^k t} \Bigr| \le C_{\mathrm{HL}}\, x^{1 - \eps}.
+\end{equation}
+\end{hypothesis}
+
+Hypothesis $\HL{5}$ is Conjecture~1.3 of \cite{Tao}. Hypothesis $\HL{3}$, restricted to
+admissible sets $\cH$, is Conjecture~1.3 of Kuperberg \cite{Kuperberg}. The restriction is
+harmless; see Lemma~\ref{lem:admissible}.
+
+\begin{theoremA}[Tao {\cite[Theorem~1.4]{Tao}}]
+Assume $\HL{5}$. Then the series in Question~\ref{q:erdos} and the series \eqref{eq:said}
+converge.
+\end{theoremA}
+
+Tao writes that the exponent $3$ of Kuperberg was increased to $5$ ``for technical reasons
+(actually any exponent larger than $4$ would suffice for our arguments)''
+\cite[p.~81]{Tao}. His proof has three steps. The van der Corput inequality reduces a
+bound for $E(x)$ to a bound for the correlations of $\sigma$ at lags
+$\ell \le \Lambda \log x$. The prime tuples conjecture replaces the primes near $x$ by the
+random sieve model of Banks, Ford and Tao \cite{BFT}. In the model, the parity bias of the
+number of survivors in a window of length $\lambda \log x$ is shown to be
+$O(\lambda^{-1/2})$. This leads to $E(x) \ll x\, \Lambda^{-1/4}$, and the bound needs
+tuples of size $r \gg \Lambda \log \Lambda$. The requirement $\Lambda^{1/4} \ge
+(\log\log x)^{1+\delta}$ then forces $r > (\log\log x)^{4}$.
+
+\subsection{First result: any exponent larger than \texorpdfstring{$2$}{2} suffices}
+
+\begin{theoremB}
+Let $A > 0$ and assume $\HL{A}$. Then, for all sufficiently large $x$,
+\begin{equation}\label{eq:thmB}
+\Bigl| \sum_{2 \le m < x} (-1)^{\pi(m)} \Bigr|
+ \le 8.2\, A\, x\, \frac{\log\log\log x}{(\log\log x)^{A/2}}.
+\end{equation}
+In particular, if $A > 2$, then the series $\sum_{n} (-1)^n n/p_n$ and
+$\sum_{m} (-1)^{\pi(m)}/(m \log m)$ converge.
+\end{theoremB}
+
+\begin{corollaryB}
+Assume Conjecture~1.3 of Kuperberg \cite{Kuperberg}. Then the answer to
+Question~\ref{q:erdos} is affirmative, and
+$E(x) \ll x \log\log\log x/(\log\log x)^{3/2}$.
+\end{corollaryB}
+
+Theorem~B is proved in Section~\ref{sec:thmB}. The threshold $A > 2$ is the natural limit
+of the method; see Section~\ref{sec:limits}.
+
+\subsection{Second result: an unconditional analogue for rough integers}
+
+The prime tuples conjecture enters the proof of Theorem~B only through counts of tuples
+$n + h_1, \dots, n + h_k$ of primes. For integers without small prime factors, such counts
+are given by a sieve, without any hypothesis. Let $\Pm(m)$ denote the least prime factor
+of an integer $m \ge 2$.
+
+\begin{definition}[The dyadic rough sequence]\label{def:R}
+Fix a real number $C > 0$. For each integer $j \ge 4$ let
+\[
+I_j = [2^j, 2^{j+1}), \qquad u_j = \log\log 2^j = \log(j \log 2), \qquad
+y_j = \exp\Bigl(\frac{\log 2^j}{u_j^{C}}\Bigr) = 2^{\,j/u_j^{C}}.
+\]
+Let
+\[
+R = R_C = \bigcup_{j \ge 4} \{ m \in I_j : \Pm(m) > y_j \},
+\]
+and let $q_1 < q_2 < \cdots$ be the elements of $R$. Put
+\[
+N_R(x) = \#\{ n : q_n \le x \}, \qquad \sigma_R(m) = (-1)^{N_R(m)}, \qquad
+E_R(x) = \sum_{16 \le m < x} \sigma_R(m).
+\]
+\end{definition}
+
+So $R$ is the set of integers $m \ge 16$ with no prime factor up to
+$\exp(\log x/(\log\log x)^{C})$, where $x$ is the power of $2$ just below $m$. We
+have $u_4 > 1$, hence $y_j < 2^j$, and every prime $p \ge 16$ belongs to $R$. The set $R$
+is denser than the primes by a factor of order $(\log\log x)^{C}$. For $C > 1$, the
+number of elements of $R$ in the block $I_j$ has order $2^j u_j^{C}/j$, whereas the
+number of primes in $I_j$ has order $2^j/j$; see Lemma~\ref{lem:density}. The threshold
+is constant on each block $I_j$. Thus, on a block, the event $n + h \in R$ is a sieve
+condition with a fixed sifting range.
+
+\begin{theoremC}
+Let $C > 0$, and let $R$, $(q_n)$, $E_R$ be as in Definition~\ref{def:R}.
+\begin{enumerate}
+\item[(a)] For all sufficiently large $x$,
+\[
+|E_R(x)| \le 116\, C\, x\, \frac{\log\log\log x}{(\log\log x)^{C/2}}.
+\]
+More precisely, there is $j_0(C)$ such that for all $j \ge j_0(C)$ and every interval
+$J \subset I_j$ that contains at least $2^j/u_j^{C}$ integers,
+\[
+\Bigl| \sum_{m \in J} \sigma_R(m) \Bigr| \le 115.9\, C\, |J|\, \frac{\log u_j}{u_j^{C/2}}.
+\]
+\item[(b)] If $C > 2$, then the two series
+\[
+\sum_{m \ge 16} \frac{(-1)^{N_R(m)}}{m \log m}
+\qquad\text{and}\qquad
+\sum_{n \ge 1} \frac{(-1)^n n}{q_n (\log\log q_n)^{C}}
+\]
+converge. The second series is not covered by the alternating series test: its terms
+increase infinitely often.
+\end{enumerate}
+\end{theoremC}
+
+Theorem~C is unconditional, and its sieve input is self-contained for every $C > 2$. This
+input is Lemma~\ref{lem:S}, a form of the Brun--Hooley sieve that is explicit in the number
+$k$ of sifted residue classes. We prove it in full by elementary means, and we apply it
+with $k$ up to $(\log\log x)^{C}/201$. No fundamental lemma is quoted from the literature.
+Apart from the sieve, the proof uses the same published and unconditional results as the
+proof of Theorem~B: the bounds of Rosser and Schoenfeld in Lemma~\ref{lem:mertens}, the
+pair bound \eqref{eq:pairs}, and Kuperberg's Theorem~\ref{thm:kuperberg}. The next result
+shows what the simpler pure sieve of Brun gives in place of Lemma~\ref{lem:S}.
+
+\begin{theoremCp}
+Let $C > 1$. Then $E_R(x) \ll_C x \log\log\log x/(\log\log x)^{(C-1)/2}$. If $C > 3$,
+then the two series of Theorem~C~(b) converge.
+\end{theoremCp}
+
+\begin{remark}[The unnormalised series]\label{rem:literal}
+The literal analogue of Question~\ref{q:erdos} is the series $\sum_{n} (-1)^n n/q_n$. We
+do not obtain its convergence for any $C$. The reason is the following. The pairing
+identity turns this series into $\sum_m \sigma_R(m) N_R(m)/(m(m+1))$, and the weight of
+$\sigma_R(m)$ here is of order $(\log\log m)^{C}/(m \log m)$, which is larger than the
+weight in \eqref{eq:said} by the factor $(\log\log m)^{C}$. Partial summation then needs
+a bound $|E_R(x)| \le x \varphi(x)$ with
+$\sum_m \varphi(m) (\log\log m)^{C}/(m \log m) < \infty$, for example
+$\varphi(x) = (\log\log x)^{-C-1-\delta}$; see Proposition~\ref{prop:literal}. Theorem~C~(a)
+gives only the exponent $C/2$. A denser sequence has a larger weight, and the gain in the
+parity bound does not compensate for it. This is a statement about the method. We do not
+claim that the series diverges, and the question remains open. The factor
+$(\log\log q_n)^{-C}$ in Theorem~C~(b) removes exactly the excess density.
+\end{remark}
+
+Theorems C and C$'$ are proved in Section~\ref{sec:thmC}. The parallel with Theorem~B is
+exact. Under $\HL{A}$, tuples of size $(\log\log x)^{A}$ are available. For $R_C$, the
+sieve gives tuples of size $(\log\log x)^{C}/201$. The thresholds $A > 2$ and $C > 2$
+coincide.
+
+\subsection{The half-sifted bound}
+
+Both theorems rest on one estimate in the random sieve model. For each prime $p \le z$
+choose a residue class $a_p$ modulo $p$ uniformly at random, independently in $p$. For an
+integer $L \ge 1$ and $v \le z$ let
+\[
+\cS_v = \{ 1 \le h \le L : h \not\equiv a_p \ (\mathrm{mod}\ p)
+ \text{ for all } p \le v \}, \qquad S_v = |\cS_v|.
+\]
+With $z \approx x^{1/e^{\gamma}}$, the set $\cS_z$ models the primes in a window
+$(n, n + L]$ for $n$ near $x$, and $\lambda = L/\log x$ is the expected number of
+survivors. Tao proves $\E (-1)^{S_z} \ll \lambda^{-1/2}$ by a recursion over all primes in
+$[L, z]$ \cite[(3.10)]{Tao}. We proceed differently. Let $w$ be the largest prime with
+\[
+\theta := \prod_{w < p \le z} \Bigl(1 - \frac1p\Bigr) \le \frac12.
+\]
+Then $0 \le 1 - 2\theta < 1/w$. Condition on the sieve up to $w$. Each element of $\cS_w$
+survives the primes in $(w, z]$ with probability $\theta$, and these events are almost
+independent. Hence the conditional expectation of $(-1)^{S_z}$ is close to
+$(1 - 2\theta)^{S_w}$, which is essentially the indicator of the event $S_w = 0$. We
+obtain
+\begin{equation}\label{eq:intro-half}
+\E (-1)^{S_z} = \PP(S_w = 0) + \cE_1, \qquad |\cE_1| \le 2.65\, x^{-1/4},
+\end{equation}
+in the range $\lambda \le \log x/(540 \log\log x)$. The half-sifted set has mean
+$\mu_w \ge 2\lambda$ and variance at most $\mu_w + 2\mu_w^2/w$. Chebyshev's inequality
+gives $\PP(S_w = 0) \le 1/\mu_w + 2/w$, so that
+\[
+-3 x^{-1/4} \le \E (-1)^{S_z} \le \frac{1}{2\lambda} + 3 x^{-1/4}.
+\]
+See Proposition~\ref{prop:half} and Corollary~\ref{cor:half-primes}. With this bound the
+correlation sum in the van der Corput inequality is of size $(\log \Lambda)/\Lambda$
+instead of $\Lambda^{-1/2}$. So $E(x) \ll x (\log \Lambda/\Lambda)^{1/2}$, and a window
+$\Lambda \approx (\log\log x)^{2 + 2\delta}$ suffices. As in \cite{Tao}, a theorem of
+Kuperberg \cite[Theorem~1.2]{Kuperberg} on sums of singular series then allows tuples of
+size $r \approx \Lambda \log \Lambda$.
+
+\subsection{Organisation and notation}
+
+Section~\ref{sec:red} contains the elementary reductions: the pairing identity, the
+partial summation criterion, the van der Corput inequality and the Bonferroni
+inequalities. Section~\ref{sec:model} proves the half-sifted bound.
+Section~\ref{sec:thmB} proves Theorem~B and Section~\ref{sec:thmC} proves Theorems C and
+C$'$. Section~\ref{sec:final} discusses the limits of the method, the numerical checks,
+and the points that a referee should verify.
+
+We write $X \ll Y$ or $X = O(Y)$ if $|X| \le c\, Y$ for an absolute constant $c$, and
+$\ll_C$ if $c$ may depend on $C$. The notation $o(1)$ refers to the limit $x \to \infty$
+or $j \to \infty$, and may depend on the fixed parameters $A$, $C$ and on the constants in
+$\HL{A}$. We use $\gamma$ for Euler's constant and
+\[
+V(v) = \prod_{p \le v} \Bigl(1 - \frac1p\Bigr) \qquad (v \ge 1).
+\]
+For a statement $\mathcal{A}$, $\ind_{\mathcal{A}}$ is $1$ if $\mathcal{A}$ holds and $0$
+otherwise.
+
+\subsection{Provenance and status of verification}\label{sec:status}
+
+The proofs of Theorems B, C and C$'$ were derived with an AI system (Claude, by
+Anthropic), which also wrote the numerical checks. Independent AI reviews checked the
+arguments for Theorems B and C before this text was written. One further independent AI
+review read the final text of Sections \ref{sec:red}--\ref{sec:thmC} line by line. These
+reviews found no error that affects the theorems, and their corrections are
+incorporated here. The sieve lemma (Lemma~\ref{lem:S}) and the constants of
+Section~\ref{sec:thmC} that depend on it were revised after these reviews, also with the AI
+system. They replace a fundamental lemma that was quoted from the literature. The revision
+has not been reviewed independently. At the time of writing, Sections
+\ref{sec:model}--\ref{sec:thmC} have not been checked by a human expert. Two results from
+the literature, the bounds of Rosser and Schoenfeld and the pair bound of Montgomery and
+Croft, are used in a form that was not verified against the original source. See
+Section~\ref{sec:checklist}. Only the reductions of Section~\ref{sec:red}, in the case of
+the primes, are formally verified.
+
+\section{Elementary reductions and their formalisation}\label{sec:red}
+
+This section collects the steps that do not depend on the distribution of the primes. All
+statements about the primes in this section are formalised in Lean~4; see
+Section~\ref{sec:lean}.
+
+\subsection{The pairing identity}
+
+\begin{lemma}[Pairing identity]\label{lem:pairing}
+Let $N \ge 0$ and let $a_1, \dots, a_{N+1}$ be real numbers. Then
+\[
+2 \sum_{n=1}^{N} (-1)^n a_n = \sum_{n=1}^{N} (-1)^n (a_n - a_{n+1}) - a_1
+ - (-1)^{N+1} a_{N+1}.
+\]
+\end{lemma}
+
+\begin{proof}
+Put $\Sigma = \sum_{n=1}^{N} (-1)^n a_n$. Since $-(-1)^n a_{n+1} = (-1)^{n+1} a_{n+1}$,
+\[
+\sum_{n=1}^{N} (-1)^n (a_n - a_{n+1}) = \Sigma + \sum_{n=2}^{N+1} (-1)^n a_n
+ = 2\Sigma + a_1 + (-1)^{N+1} a_{N+1}. \qedhere
+\]
+\end{proof}
+
+\begin{corollary}\label{cor:pairing}
+Let $0 < q_1 < q_2 < \cdots$ be real numbers, let $G \colon [q_1, \infty) \to \R$, and let
+$N \ge 0$. Then
+\begin{multline}\label{eq:pairingG}
+2 \sum_{n=1}^{N} (-1)^n n\, G(q_n) = \sum_{n=1}^{N} (-1)^n n \bigl( G(q_n) - G(q_{n+1}) \bigr)
+ - \sum_{n=1}^{N} (-1)^n G(q_{n+1}) \\ - G(q_1) - (-1)^{N+1} (N+1)\, G(q_{N+1}).
+\end{multline}
+In particular, with $G(t) = 1/t$ and $g_n = q_{n+1} - q_n$,
+\begin{equation}\label{eq:pairing}
+2 \sum_{n=1}^{N} \frac{(-1)^n n}{q_n} = \sum_{n=1}^{N} \frac{(-1)^n n\, g_n}{q_n q_{n+1}}
+ - \sum_{n=1}^{N} \frac{(-1)^n}{q_{n+1}} - \frac{1}{q_1} - \frac{(-1)^{N+1} (N+1)}{q_{N+1}}.
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+Apply Lemma~\ref{lem:pairing} with $a_n = n\, G(q_n)$ and note that
+$a_n - a_{n+1} = n (G(q_n) - G(q_{n+1})) - G(q_{n+1})$.
+\end{proof}
+
+\begin{proposition}[Gap series]\label{prop:gap}
+Let $0 < q_1 < q_2 < \cdots$ tend to infinity. Let $G \colon [q_1, \infty) \to (0, \infty)$
+be non-increasing with $G(t) \to 0$ as $t \to \infty$ and $n\, G(q_n) \to 0$ as
+$n \to \infty$. Then $\sum_{n} (-1)^n n\, G(q_n)$ converges if and only if
+$\sum_{n} (-1)^n n\, (G(q_n) - G(q_{n+1}))$ converges. In particular, the series of
+Question~\ref{q:erdos} converges if and only if
+\[
+\sum_{n=1}^{\infty} (-1)^n \frac{n\, (p_{n+1} - p_n)}{p_n\, p_{n+1}}
+\]
+converges.
+\end{proposition}
+
+\begin{proof}
+In \eqref{eq:pairingG}, the series $\sum_n (-1)^n G(q_{n+1})$ converges by the alternating
+series test, and the last term tends to $0$. For the primes, $n/p_n \to 0$ by Chebyshev's
+bound.
+\end{proof}
+
+\subsection{From gaps to the parity of the counting function}
+
+\begin{lemma}[Block identity]\label{lem:block}
+Let $R \subset \N$ be infinite with elements $q_1 < q_2 < \cdots$, counting function
+$N_R$, and $\sigma_R = (-1)^{N_R}$. For every real function $F$ on the integers
+$m \ge q_1$ and every $N \ge 0$,
+\[
+\sum_{n=1}^{N} (-1)^n n \sum_{q_n \le m < q_{n+1}} F(m)
+ = \sum_{q_1 \le m < q_{N+1}} \sigma_R(m)\, N_R(m)\, F(m).
+\]
+In particular, for every real function $G$ on the integers $m \ge q_1$,
+\begin{equation}\label{eq:blockG}
+\sum_{n=1}^{N} (-1)^n n \bigl( G(q_n) - G(q_{n+1}) \bigr)
+ = \sum_{q_1 \le m < q_{N+1}} \sigma_R(m)\, N_R(m)\, \bigl( G(m) - G(m+1) \bigr),
+\end{equation}
+and
+\begin{equation}\label{eq:block}
+\sum_{n=1}^{N} (-1)^n \frac{n\, (q_{n+1} - q_n)}{q_n\, q_{n+1}}
+ = \sum_{q_1 \le m < q_{N+1}} \frac{\sigma_R(m)\, N_R(m)}{m (m+1)}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We have $N_R(m) = n$ for $q_n \le m < q_{n+1}$. This gives the first identity. The sum of
+$G(m) - G(m+1)$ over $q_n \le m < q_{n+1}$ telescopes to $G(q_n) - G(q_{n+1})$, and
+\eqref{eq:block} is the case $G(t) = 1/t$.
+\end{proof}
+
+\subsection{The partial summation criterion}
+
+\begin{lemma}[Abel summation]\label{lem:abel}
+Let $m_0 \in \N$ and let $\sigma$ and $W$ be real functions on the integers
+$m \ge m_0$. Put
+\[
+E(x) = \sum_{m_0 \le m < x} \sigma(m).
+\]
+Let $\varphi \colon \N \to [0, \infty)$ be such that $|E(x)| \le x\, \varphi(x)$ for all
+sufficiently large integers $x$. Assume that
+\begin{enumerate}
+\item[(i)] $(M+1)\, \varphi(M+1)\, W(M) \to 0$ as $M \to \infty$, and
+\item[(ii)] $\sum_{m > m_0} m\, \varphi(m)\, |W(m) - W(m-1)| < \infty$.
+\end{enumerate}
+Then the series $\sum_{m \ge m_0} \sigma(m)\, W(m)$ converges.
+\end{lemma}
+
+\begin{proof}
+Since $\sigma(m) = E(m+1) - E(m)$ and $E(m_0) = 0$, we have for $M \ge m_0$
+\[
+\sum_{m=m_0}^{M} \sigma(m)\, W(m) = E(M+1)\, W(M)
+ - \sum_{m=m_0+1}^{M} E(m)\, \bigl( W(m) - W(m-1) \bigr).
+\]
+The first term tends to $0$ by (i). The series on the right converges absolutely by (ii).
+\end{proof}
+
+\begin{proposition}[Monotone-majorant criterion]\label{prop:criterion}
+Let $\varphi \colon \N \to [0, \infty)$ be non-increasing with
+\begin{equation}\label{eq:phi-sum}
+\sum_{m \ge 2} \frac{\varphi(m)}{m \log m} < \infty.
+\end{equation}
+Suppose that $|E(x)| \le x\, \varphi(x)$ for all sufficiently large integers $x$. Then
+\begin{enumerate}
+\item[(a)] the series $\sum_{n} (-1)^n n/p_n$ converges, and
+\item[(b)] the series $\sum_{m \ge 2} (-1)^{\pi(m)}/(m \log m)$ converges.
+\end{enumerate}
+In particular, both conclusions hold if $|E(x)| \le B\, x/(\log\log x)^{1+\delta}$ for
+some $B, \delta > 0$ and all large $x$.
+\end{proposition}
+
+\begin{proof}
+(a) Let $W(m) = \pi(m)/(m(m+1))$. By Proposition~\ref{prop:gap} and \eqref{eq:block} with
+$R = \cP$, it suffices to show that $\sum_{m \ge 2} \sigma(m)\, W(m)$ converges. We apply
+Lemma~\ref{lem:abel} with $m_0 = 2$. By Chebyshev's bound there is an absolute constant
+$A_1$ with $\pi(t) \le A_1 t/\log t$ for $t \ge 2$. Condition (i) holds because
+$(M+1)\, \varphi(M+1)\, W(M) \le \varphi(2)\, \pi(M)/M \to 0$. For (ii), we compute, for
+$m \ge 3$,
+\[
+W(m) - W(m-1) = \frac{(m-1)\, \pi(m) - (m+1)\, \pi(m-1)}{(m-1)\, m\, (m+1)}
+ = \frac{(m-1)\, \ind_{\cP}(m) - 2\, \pi(m-1)}{(m-1)\, m\, (m+1)},
+\]
+so that
+\[
+m\, \varphi(m)\, |W(m) - W(m-1)| \le \frac{\varphi(m)\, \ind_{\cP}(m)}{m}
+ + \frac{2\, \pi(m-1)\, \varphi(m)}{(m-1)\, m}
+ \le \frac{\varphi(m)\, \ind_{\cP}(m)}{m} + \frac{4 A_1\, \varphi(m)}{m \log m}.
+\]
+The last term is summable by \eqref{eq:phi-sum}. For the first term we group the primes
+in dyadic blocks. Since $\varphi$ is non-increasing, for $j \ge 2$,
+\[
+\sum_{2^j \le p < 2^{j+1}} \frac{\varphi(p)}{p} \le \varphi(2^j)\, \frac{\pi(2^{j+1})}{2^j}
+ \le \frac{2 A_1\, \varphi(2^j)}{(j+1) \log 2},
+\qquad
+\sum_{2^{j-1} \le m < 2^j} \frac{\varphi(m)}{m \log m} \ge \frac{\varphi(2^j)}{2 j \log 2}.
+\]
+Hence $\sum_{p \ge 4} \varphi(p)/p \le 4 A_1 \sum_{m \ge 2} \varphi(m)/(m \log m) < \infty$,
+and (ii) holds.
+
+(b) Apply Lemma~\ref{lem:abel} with $W(m) = 1/(m \log m)$. Condition (i) is clear. For
+$m \ge 4$ the mean value theorem gives
+$|W(m) - W(m-1)| \le 2/((m-1)^2 \log(m-1)) \le 8/(m^2 \log m)$, so (ii) follows from
+\eqref{eq:phi-sum}.
+
+For the last assertion take $\varphi(m) = 1$ for $m < 16$ and
+$\varphi(m) = \min\{1, B (\log\log m)^{-1-\delta}\}$ for $m \ge 16$. This function is
+non-increasing, and \eqref{eq:phi-sum} holds by the integral test.
+\end{proof}
+
+\subsection{The van der Corput inequality}
+
+\begin{lemma}[van der Corput]\label{lem:vdc}
+Let $\sigma \colon \N \to \R$ with $|\sigma(m)| \le 1$ for all $m$. Let $a \le b$ be
+natural numbers and let $H \ge 1$ be an integer. Then
+\[
+\Bigl| \sum_{a \le m < b} \sigma(m) \Bigr| \le 2H + \frac1H
+ \Bigl( (b - a) \sum_{h=0}^{H-1} \sum_{h'=0}^{H-1} \sum_{a \le m < b}
+ \sigma(m+h)\, \sigma(m+h') \Bigr)^{1/2}.
+\]
+\end{lemma}
+
+\begin{proof}
+For $0 \le h < H$ the sums $\sum_{a \le m < b} \sigma(m+h)$ and
+$\Sigma = \sum_{a \le m < b} \sigma(m)$ differ by at most $2h$ terms of absolute value at
+most $1$. Summing over $h$ gives
+$|H \Sigma - \sum_{a \le m < b} \sum_{h < H} \sigma(m+h)| \le H(H-1)$. By the
+Cauchy--Schwarz inequality,
+\[
+\Bigl| \sum_{a \le m < b} \sum_{h < H} \sigma(m+h) \Bigr|^2
+ \le (b - a) \sum_{a \le m < b} \Bigl( \sum_{h < H} \sigma(m+h) \Bigr)^2,
+\]
+and the square expands to the triple sum in the statement.
+\end{proof}
+
+\begin{corollary}[Correlation form]\label{cor:vdc}
+Let $\sigma$, $a$, $b$, $H$ be as in Lemma~\ref{lem:vdc}, with $Y = b - a \ge 1$. For
+$\ell \ge 0$ put
+\[
+c(\ell) = \frac1Y \sum_{a \le m < b} \sigma(m)\, \sigma(m + \ell).
+\]
+Then
+\[
+\Bigl| \frac1Y \sum_{a \le m < b} \sigma(m) \Bigr| \le \frac{2H}{Y}
+ + \Bigl( \frac{c(0)}{H} + \frac2H \sum_{\ell=1}^{H-1} \Bigl(1 - \frac{\ell}{H}\Bigr) c(\ell)
+ + \frac{2H}{Y} \Bigr)^{1/2}.
+\]
+\end{corollary}
+
+\begin{proof}
+Let $0 \le h \le h' < H$ and $\ell = h' - h$. The sum
+$\sum_{a \le m < b} \sigma(m+h)\, \sigma(m+h')$ is the sum of $\sigma(m)\, \sigma(m+\ell)$
+over $a + h \le m < b + h$. It differs from $Y c(\ell)$ by at most $2h \le 2H$. There are
+$H$ pairs $(h, h')$ with $h = h'$, and $2(H - \ell)$ pairs with $|h - h'| = \ell$, for
+$1 \le \ell < H$. So the triple sum in Lemma~\ref{lem:vdc} is at most
+\[
+Y \Bigl( H\, c(0) + 2 \sum_{\ell=1}^{H-1} (H - \ell)\, c(\ell) \Bigr) + 2 H^3.
+\]
+Insert this in Lemma~\ref{lem:vdc} and divide by $Y$.
+\end{proof}
+
+Only an upper bound for the correlations $c(\ell)$ is needed in Corollary~\ref{cor:vdc},
+because the weights $1 - \ell/H$ are non-negative.
+
+\subsection{The Bonferroni inequalities}
+
+The following is Lemma~3.1 of \cite{Tao}, with a quantitative form of the truncation error.
+
+\begin{lemma}[Bonferroni type inequalities]\label{lem:bonferroni}
+For integers $N, r \ge 0$ put
+\[
+f_N(r) = \sum_{k=0}^{r} (-2)^k \binom{N}{k}.
+\]
+Then
+\begin{enumerate}
+\item[(a)] $(-1)^r \bigl( f_N(r) - (-1)^N \bigr) \ge 0$, and
+\item[(b)] $\bigl| f_N(r) - (-1)^N \bigr| \le 2^{r+1} \binom{N}{r+1}$.
+\end{enumerate}
+In particular, if $r$ is even, then
+$(-1)^N \le f_N(r) \le (-1)^N + 2^{r+1} \binom{N}{r+1}$.
+\end{lemma}
+
+\begin{proof}
+(a) Put $e_N(r) = f_N(r) - (-1)^N$ and $d_N(r) = (-1)^r e_N(r)$. We have $e_0(r) = 0$ and
+$e_N(0) = 1 - (-1)^N \ge 0$. For $N, r \ge 1$, Pascal's rule gives
+$f_N(r) = f_{N-1}(r) - 2 f_{N-1}(r-1)$, hence $e_N(r) = e_{N-1}(r) - 2 e_{N-1}(r-1)$ and
+$d_N(r) = d_{N-1}(r) + 2 d_{N-1}(r-1)$. So $d_N(r) \ge 0$ by induction on $N$.
+
+(b) By (a), the numbers $e_N(r)$ and $e_N(r+1)$ do not have the same strict sign. Hence
+$|e_N(r)| \le |e_N(r) - e_N(r+1)| = 2^{r+1} \binom{N}{r+1}$.
+\end{proof}
+
+\subsection{Formalisation in Lean 4}\label{sec:lean}
+
+The statements of this section that concern the primes are formalised in Lean~4 with
+Mathlib, in the file \lean{Solution.lean} that accompanies this paper (namespace
+\lean{Erdos15}, Lean \lean{v4.36.0}). The file contains no \lean{sorry}. Its proofs depend
+only on the three standard axioms \lean{propext}, \lean{Classical.choice} and
+\lean{Quot.sound}. They use Chebyshev's bound and Bertrand's postulate, and they do not
+use the prime number theorem. Table~\ref{tab:lean} gives the correspondence. Lean indexes
+the primes from $0$, so that \lean{k.nth Nat.Prime} is $p_{k+1}$. Convergence of a series
+means convergence of its sequence of partial sums, as in the formal statement
+\lean{Erdos15.erdos\_15} of Question~\ref{q:erdos} in \cite{FC}.
+
+\begin{table}[ht]
+\caption{Statements of Section~\ref{sec:red} and their Lean names}\label{tab:lean}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Statement & Lean declaration \\
+\midrule
+Identity \eqref{eq:pairing}, $q_n = p_n$ & \lean{two\_mul\_sum\_eq} \\
+Proposition~\ref{prop:gap}, $q_n = p_n$, $G(t) = 1/t$ & \lean{erdos\_15.variants.iff\_gap\_series} \\
+Lemma~\ref{lem:block}, $R = \cP$, $\pi(m) F(m) = f(\pi(m))$ & \lean{sum\_parity\_primeCounting} \\
+Proposition~\ref{prop:criterion}~(a) & \lean{erdos\_15.variants.of\_parity\_bound} \\
+Proposition~\ref{prop:criterion}~(a), last assertion
+ & \lean{erdos\_15.variants.of\_parity\_bound\_loglog} \\
+Lemma~\ref{lem:vdc} & \lean{abs\_sum\_Ico\_le\_vanDerCorput} \\
+Lemma~\ref{lem:bonferroni}~(a) & \lean{neg\_one\_pow\_mul\_sum\_sub\_nonneg} \\
+Lemma~\ref{lem:bonferroni}~(b) & \lean{abs\_sum\_neg\_two\_pow\_mul\_choose\_sub\_le} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three points limit what the formalisation covers. First, the criterion in the Lean file is
+the monotone-majorant criterion of Proposition~\ref{prop:criterion}~(a). It is not an
+integral criterion: the hypothesis is a pointwise bound $|E(x)| \le x \varphi(x)$ with
+$\varphi$ non-increasing. Second, the versions for a general sequence $(q_n)$, which we
+use in Section~\ref{sec:thmC}, are not in the file. This concerns
+Corollary~\ref{cor:pairing} and Proposition~\ref{prop:gap} for general $G$, and
+Lemmas \ref{lem:block} and \ref{lem:abel}. Their proofs are the ones given above.
+Lemmas \ref{lem:vdc} and \ref{lem:bonferroni} are formalised in the generality stated
+here and apply to $\sigma_R$ without change. Third, Corollary~\ref{cor:vdc},
+Proposition~\ref{prop:criterion}~(b), and all of Sections
+\ref{sec:model}--\ref{sec:thmC} are not formalised.
+
+\section{The half-sifted bound in the random sieve model}\label{sec:model}
+
+\subsection{Explicit forms of Mertens' theorem}
+
+We use Mertens' theorem in the form $V(t) = e^{-\gamma} (1 + O(1/\log t))/\log t$ for
+$t \ge 2$, and the following explicit bounds. They rest on the estimates of Rosser and
+Schoenfeld \cite{RS}. Only the numerical constants of our theorems depend on them. The
+exponents do not.
+
+\begin{lemma}[Explicit bounds]\label{lem:mertens}
+The following bounds hold.
+\begin{enumerate}
+\item[(a)] $V(L) \ge 1/(2 \log L)$ for all real $L \ge 300$.
+\item[(b)] Let $m_k = \prod_{p \le k^3} (1 - 1/p)^{-1}$. Then $m_k \le 6 \log k$ for all
+integers $k \ge 7$, and $m_k \le m_6 < 9.68$ for $1 \le k \le 6$.
+\item[(c)] For all primes $a \le b$,
+$\prod_{a \le p \le b} (1 - 1/p)^{-1} \le 2 \log b/\log a$. Consequently, for all real
+numbers $2 \le w_1 \le z_1$,
+\[
+\prod_{w_1 \le p < z_1} \Bigl(1 - \frac1p\Bigr)^{-1} \le 2\, \frac{\log z_1}{\log w_1}.
+\]
+\item[(d)] $\sum_{p \le t} 1/p \le \log\log t + 1$ for all real $t \ge 2$.
+\item[(e)] $\prod_{p \le n} p \le 4^n$ for all integers $n \ge 1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+By \cite[Theorems 7 and 8]{RS},
+\begin{equation}\label{eq:RS}
+V(t) > \frac{e^{-\gamma}}{\log t} \Bigl(1 - \frac{1}{2 \log^2 t}\Bigr) \ (t \ge 285),
+\qquad
+e^{\gamma} \log t\, \Bigl(1 - \frac{1}{2 \log^2 t}\Bigr) < \frac{1}{V(t)} \ (t > 1),
+\end{equation}
+and $1/V(t) < e^{\gamma} \log t\, (1 + 1/(2 \log^2 t))$ for $t \ge 286$.
+
+(a) For $L \ge 300$, \eqref{eq:RS} gives
+$V(L) \log L > e^{-\gamma} (1 - 1/(2 \log^2 300)) > 0.552$.
+
+(b) For $k \ge 7$ we have $k^3 \ge 343$, so
+$m_k < 3 e^{\gamma} \log k\, (1 + 1/(18 \log^2 7)) < 5.43 \log k$. A direct computation
+gives $m_6 = 9.6709\ldots$.
+
+(c) Let $a \le b$ be primes. If $b < 286$, the inequality is checked by direct computation.
+The largest value of the ratio of the two sides is $1$, at $a = b = 2$. Let $b \ge 286$.
+Then $1/V(b) < 1.016\, e^{\gamma} \log b < 1.81 \log b$. If $a = 2$, the product equals
+$1/V(b)$, and $1.81 < 2/\log 2$. If $a = 3$, it equals $1/(2 V(b))$, and
+$0.91 < 2/\log 3$. If $a \ge 5$, it equals $1/V(b)$ divided by
+$\prod_{p < a} (1 - 1/p)^{-1}$. By \eqref{eq:RS} and continuity from the left, the
+divisor is at least $e^{\gamma} \log a\, (1 - 1/(2 \log^2 5)) > 0.8\, e^{\gamma} \log a$.
+So the product is at most $1.27 \log b/\log a$. For the second assertion, let $a$ be the
+least prime with $a \ge w_1$ and $b$ the largest prime with $b < z_1$. If $a > b$ the
+product is empty. Otherwise it equals the product over $a \le p \le b$, and
+$\log b/\log a \le \log z_1/\log w_1$.
+
+(d) By \cite[Theorem~5, Corollary]{RS},
+$\sum_{p \le t} 1/p < \log\log t + 0.2615 + 1/\log^2 t$ for $t > 1$. This is less than
+$\log\log t + 1$ for $t \ge 4$. For $2 \le t < 4$ the claim is checked directly.
+
+(e) This is classical; it also follows from $\sum_{p \le t} \log p < 1.01624\, t$
+\cite[Theorem~9]{RS}.
+\end{proof}
+
+\subsection{The model}
+
+\begin{setting}\label{set:model}
+Let $z \ge 2$ be a real number. For each prime $p \le z$ let $a_p$ be a random residue
+class modulo $p$, uniformly distributed, and let these classes be independent. Let
+$L \ge 1$ be an integer. For real $1 \le v \le z$ put
+\[
+\cS_v = \{ 1 \le h \le L : h \not\equiv a_p \ (\mathrm{mod}\ p)
+ \text{ for all primes } p \le v \}, \qquad S_v = |\cS_v|,
+\]
+and
+\[
+\mu_v = \E S_v, \qquad \lambda = \mu_z.
+\]
+For a prime $w \le z$, $\cF_w$ denotes the $\sigma$-algebra generated by the classes
+$a_p$ with $p \le w$.
+\end{setting}
+
+This is the model of \cite{BFT} as used in \cite[Section~3]{Tao}, with a general level
+$z$. In Section~\ref{sec:thmB} we take $z \approx x^{1/e^{\gamma}}$, and in
+Section~\ref{sec:thmC} we take $z = y_j$.
+
+\begin{lemma}[Tuple probabilities]\label{lem:tuple}
+In Setting~\ref{set:model}, let $\cH \subset \{1, \dots, L\}$ with $|\cH| = k$.
+\begin{enumerate}
+\item[(a)] For $1 \le v \le z$,
+$\PP(\cH \subset \cS_v) = \prod_{p \le v} (1 - \nu_{\cH}(p)/p)$. In particular
+$\mu_v = L\, V(v)$ and
+\begin{equation}\label{eq:binom-moment}
+\E \binom{S_v}{k} = \sum_{\substack{\cH \subset \{1, \dots, L\} \\ |\cH| = k}}\
+ \prod_{p \le v} \Bigl(1 - \frac{\nu_{\cH}(p)}{p}\Bigr).
+\end{equation}
+\item[(b)] For every integer $k \ge 0$ and every prime $p \ge 2k$,
+\[
+0 \le \log \frac{(1 - 1/p)^k}{1 - k/p} \le \frac{k^2}{p^2}.
+\]
+\item[(c)] If $L \le v \le z$ and $k \le v/2$, then
+\[
+\PP(\cH \subset \cS_v) = \fS(\cH)\, V(v)^k\, \Xi \qquad\text{with}\qquad
+1 \le \Xi \le \exp\bigl( k^2/\lfloor v \rfloor \bigr).
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) The event $\cH \subset \cS_v$ holds if and only if, for each $p \le v$, the class $a_p$
+is not one of the $\nu_{\cH}(p)$ classes that meet $\cH$. These events are independent. The
+identity \eqref{eq:binom-moment} follows, since $\binom{S_v}{k}$ is the number of
+$k$-subsets of $\cS_v$.
+
+(b) Expanding the logarithms,
+\[
+\log \frac{(1 - 1/p)^k}{1 - k/p} = \sum_{i \ge 2} \frac{k^i - k}{i\, p^i}.
+\]
+Each term is non-negative and at most $(k/p)^i/2$. For $k/p \le 1/2$ the sum is at most
+$(k/p)^2/(2(1 - k/p)) \le (k/p)^2$.
+
+(c) For $p > v \ge L$ the elements of $\cH$ are distinct modulo $p$, so $\nu_{\cH}(p) = k$.
+Hence
+\[
+\fS(\cH) = \prod_{p \le v} \frac{1 - \nu_{\cH}(p)/p}{(1 - 1/p)^k}\
+ \prod_{p > v} \frac{1 - k/p}{(1 - 1/p)^k},
+\]
+and (a) gives the formula with $\Xi = \prod_{p > v} (1 - 1/p)^k/(1 - k/p)$. By (b),
+$0 \le \log \Xi \le k^2 \sum_{n > v} n^{-2} \le k^2/\lfloor v \rfloor$.
+\end{proof}
+
+\subsection{The conditional identity}
+
+\begin{lemma}[Conditional identity]\label{lem:cond}
+In Setting~\ref{set:model}, let $w$ be a prime with $L \le w < z$. For integers
+$k \ge 0$ put
+\[
+\Theta_k = \prod_{w < p \le z} \Bigl(1 - \frac{k}{p}\Bigr), \qquad
+\Phi(s) = \sum_{k=0}^{s} (-2)^k\, \Theta_k \binom{s}{k} \quad (s \ge 0).
+\]
+Then, for all $k \ge 0$,
+\[
+\E \Bigl[ \binom{S_z}{k} \Bigm| \cF_w \Bigr] = \Theta_k \binom{S_w}{k}
+\qquad\text{and}\qquad
+\E \bigl[ (-1)^{S_z} \bigm| \cF_w \bigr] = \Phi(S_w).
+\]
+\end{lemma}
+
+\begin{proof}
+We have $\binom{S_z}{k} = \sum_{\cH} \ind_{\cH \subset \cS_z}$, where $\cH$ runs over the
+$k$-subsets of $\cS_w$. Fix such a set $\cH$. Each prime $p > w$ satisfies $p > L$, so the
+elements of $\cH$ occupy exactly $k$ classes modulo $p$. The event $\cH \subset \cS_z$ holds
+if and only if $a_p$ avoids these classes for all $w < p \le z$. These classes $a_p$ are
+independent of $\cF_w$. So the conditional probability of $\cH \subset \cS_z$ is
+$\Theta_k$, which proves the first identity. The second follows from
+$(-1)^{S} = (1 - 2)^{S} = \sum_{k \ge 0} (-2)^k \binom{S}{k}$.
+\end{proof}
+
+\begin{lemma}\label{lem:Phi}
+In the situation of Lemma~\ref{lem:cond}, put $\theta = \Theta_1$ and assume
+$\theta \le 1/2$. Then, for all integers $0 \le s \le w/2$,
+\[
+\bigl| \Phi(s) - (1 - 2\theta)^s \bigr| \le \frac{s^2\, 2^{s-1}}{w}.
+\]
+\end{lemma}
+
+\begin{proof}
+Put $\rho_k = \Theta_k/\theta^k$, so that $\rho_0 = \rho_1 = 1$. For $k \le w/2$,
+Lemma~\ref{lem:tuple}~(b) gives $\rho_k \le 1$ and
+$-\log \rho_k \le k^2 \sum_{n > w} n^{-2} \le k^2/w$. Hence $0 \le 1 - \rho_k \le k^2/w$.
+Since $(1 - 2\theta)^s = \sum_{k} (-2\theta)^k \binom{s}{k}$ and $0 \le 2\theta \le 1$,
+\[
+\bigl| \Phi(s) - (1 - 2\theta)^s \bigr|
+ = \Bigl| \sum_{k=2}^{s} (-2\theta)^k (\rho_k - 1) \binom{s}{k} \Bigr|
+ \le \frac1w \sum_{k=0}^{s} k^2 \binom{s}{k} = \frac{s (s+1)\, 2^{s-2}}{w},
+\]
+and $s(s+1)\, 2^{s-2} \le s^2\, 2^{s-1}$ for $s \ge 1$.
+\end{proof}
+
+\subsection{The half-way prime}
+
+\begin{lemma}[Choice of $w$]\label{lem:w}
+In Setting~\ref{set:model}, assume $V(z) \le 1/4$. Let $w$ be the largest prime such that
+\[
+\theta := \prod_{w < p \le z} \Bigl(1 - \frac1p\Bigr) \le \frac12.
+\]
+Then $w$ exists, $w < z$, and
+\begin{enumerate}
+\item[(a)] $0 \le 1 - 2\theta < 1/w$;
+\item[(b)] $2 V(z) \le V(w) \le 2 V(z)\, (1 + 1/w)$, so that
+$2\lambda \le \mu_w \le 2\lambda\, (1 + 1/w)$;
+\item[(c)] $\log w = \tfrac12 \log z + O(1)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For a prime $v \le z$ put $\theta(v) = \prod_{v < p \le z} (1 - 1/p) = V(z)/V(v)$. This
+is increasing in $v$. We have $\theta(2) = 2 V(z) \le 1/2$, and $\theta(v) = 1$ if $v$ is
+the largest prime up to $z$. So $w$ exists and the next prime $w^{+}$ satisfies
+$w^{+} \le z$ and $\theta(w^{+}) > 1/2$. Then
+$\theta = \theta(w^{+}) (1 - 1/w^{+}) > \tfrac12 (1 - 1/w^{+})$, which gives (a). Since
+$V(w) = V(z)/\theta$ and $1/\theta < 2 w^{+}/(w^{+} - 1) \le 2 (1 + 1/w)$, we get (b). By
+Mertens' theorem, $\theta = (\log w/\log z)(1 + O(1/\log w))$, and (c) follows from (a).
+\end{proof}
+
+\subsection{Two moments of the half-sifted set}
+
+\begin{lemma}[Exponential moment]\label{lem:exp}
+In Setting~\ref{set:model}, let $w$ be a prime with $300 \le L \le w \le z$. Then
+\[
+\E\, 3^{S_w} \le L^{4 \mu_w}.
+\]
+\end{lemma}
+
+\begin{proof}
+Let $\cH \subset \{1, \dots, L\}$ with $|\cH| = k$. In Lemma~\ref{lem:tuple}~(a) we drop the
+primes $p < L$. For $p \ge L$ we have $\nu_{\cH}(p) = k$. By Bernoulli's inequality,
+\[
+\PP(\cH \subset \cS_w) \le \prod_{L \le p \le w} \Bigl(1 - \frac{k}{p}\Bigr) \le \tau^k,
+\qquad \tau := \prod_{L \le p \le w} \Bigl(1 - \frac1p\Bigr).
+\]
+Hence
+\[
+\E\, 3^{S_w} = \sum_{k \ge 0} 2^k\, \E \binom{S_w}{k}
+ \le \sum_{k \ge 0} \binom{L}{k} (2\tau)^k = (1 + 2\tau)^L \le e^{2 \tau L}.
+\]
+By Lemma~\ref{lem:mertens}~(a), $\tau \le V(w)/V(L) \le 2 V(w) \log L$. So
+$2 \tau L \le 4 \mu_w \log L$.
+\end{proof}
+
+The second moment uses the classical bound for the sum of the singular series of pairs:
+there is an absolute constant $L_0$ such that
+\begin{equation}\label{eq:pairs}
+2 \sum_{1 \le h < h' \le L} \fS(\{h, h'\}) \le L^2 \qquad (L \ge L_0).
+\end{equation}
+Indeed the left-hand side is $L^2 - L \log L + O(L)$ by work of Montgomery and Croft; see
+\cite[Lemma~2]{Montgomery}, \cite{Croft} and the discussion of \cite[(3.14)]{Tao}.
+
+\begin{lemma}[Second moment]\label{lem:var}
+In Setting~\ref{set:model}, let $L \ge L_0$ and let $w$ be a prime with
+$\max(L, 4) \le w \le z$. Then
+\[
+\Var S_w \le \mu_w + \frac{2 \mu_w^2}{w}
+\qquad\text{and}\qquad
+\PP(S_w = 0) \le \frac{1}{\mu_w} + \frac{2}{w}.
+\]
+\end{lemma}
+
+\begin{proof}
+Let $1 \le h < h' \le L$ and $\cH = \{h, h'\}$. For $p > w \ge L$ we have $\nu_{\cH}(p) = 2$.
+As in the proof of Lemma~\ref{lem:tuple}~(c),
+\[
+\PP(\cH \subset \cS_w) = \fS(\cH)\, V(w)^2\, \kappa, \qquad
+\kappa := \prod_{p > w} \frac{(1 - 1/p)^2}{1 - 2/p}
+ = \prod_{p > w} \Bigl(1 + \frac{1}{p (p-2)}\Bigr).
+\]
+We have $\kappa \ge 1$ and
+$\log \kappa \le \sum_{n > w} 1/((n-1)(n-2)) = 1/(w-1)$, so
+$\kappa \le e^{1/(w-1)} \le 1 + 2/w$ for $w \ge 4$. By \eqref{eq:binom-moment} and
+\eqref{eq:pairs},
+\[
+\E\, S_w (S_w - 1) = V(w)^2\, \kappa \cdot 2 \sum_{1 \le h < h' \le L} \fS(\{h, h'\})
+ \le \mu_w^2 \Bigl(1 + \frac2w\Bigr).
+\]
+Therefore $\Var S_w = \E\, S_w (S_w - 1) + \mu_w - \mu_w^2 \le \mu_w + 2 \mu_w^2/w$. By
+Chebyshev's inequality,
+$\PP(S_w = 0) \le \PP(|S_w - \mu_w| \ge \mu_w) \le \Var S_w/\mu_w^2$.
+\end{proof}
+
+\subsection{The half-sifted bound}
+
+\begin{proposition}[Half-sifted bound]\label{prop:half}
+In Setting~\ref{set:model}, assume $V(z) \le 1/4$ and let $w$ be the prime of
+Lemma~\ref{lem:w}. Let $\max(L_0, 300) \le L \le w/2$. Then
+\begin{equation}\label{eq:half}
+\E (-1)^{S_z} = \PP(S_w = 0) + \cE_1,
+\end{equation}
+where
+\begin{equation}\label{eq:E1}
+|\cE_1| \le \frac{1 + 1.65\, \E\, 3^{S_w}}{w} \le \frac{2.65\, L^{4 \mu_w}}{w}
+\qquad\text{and}\qquad
+0 \le \PP(S_w = 0) \le \frac{1}{2\lambda} + \frac{2}{w}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:cond}, $\E (-1)^{S_z} = \E\, \Phi(S_w)$. We write
+\[
+\Phi(S_w) = \ind_{S_w = 0} + (1 - 2\theta)^{S_w}\, \ind_{S_w \ge 1}
+ + \bigl( \Phi(S_w) - (1 - 2\theta)^{S_w} \bigr),
+\]
+and let $\cE_1$ be the expectation of the last two terms. By Lemma~\ref{lem:w}~(a),
+$0 \le (1 - 2\theta)^{S_w}\, \ind_{S_w \ge 1} < 1/w$. Since $S_w \le L \le w/2$,
+Lemma~\ref{lem:Phi} applies, and
+\[
+|\cE_1| \le \frac1w + \frac1w\, \E \bigl[ S_w^2\, 2^{S_w - 1} \bigr]
+ \le \frac{1 + 1.65\, \E\, 3^{S_w}}{w}.
+\]
+Here we used $s^2\, 2^{s-1} \le 1.65 \cdot 3^s$ for all integers $s \ge 0$; the maximum
+of $s^2 (2/3)^s/2$ is $1.6461$, at $s = 5$. Lemma~\ref{lem:exp} gives the second bound
+in \eqref{eq:E1}. The bound for $\PP(S_w = 0)$ follows from Lemma~\ref{lem:var} and
+$\mu_w \ge 2\lambda$.
+\end{proof}
+
+We now specialise to the level that models the primes near $x$.
+
+\begin{corollary}[The level of the primes]\label{cor:half-primes}
+For $x \ge e^2$ let $z = z(x)$ be the largest prime with $V(z) \ge 1/\log x$. Then
+\begin{equation}\label{eq:z}
+\frac{1}{\log x} \le V(z) < \frac{1}{\log x} \Bigl(1 + \frac1z\Bigr), \qquad
+\log z = e^{-\gamma} \log x + O(1).
+\end{equation}
+There is an absolute constant $x_0$ with the following property. Let $x \ge x_0$, let
+$z = z(x)$, and let $L$ be an integer with
+\[
+\max(L_0, 300) \le L \le \frac{\log^2 x}{540 \log\log x}.
+\]
+Then \eqref{eq:half} holds with
+\[
+|\cE_1| \le 2.65\, x^{-1/4} \qquad\text{and}\qquad
+\PP(S_w = 0) \le \frac{\log x}{2L} + \frac{2}{w}.
+\]
+In particular
+\begin{equation}\label{eq:half-primes}
+-2.65\, x^{-1/4} \le \E (-1)^{S_z} \le \frac{\log x}{2L} + 3\, x^{-1/4}.
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+The prime $z$ exists because $V(2) = 1/2$ and $V(v) \to 0$. If $z^{+}$ is the next prime,
+then $V(z)(1 - 1/z^{+}) < 1/\log x$, which gives the first part of \eqref{eq:z}. The
+second part follows from Mertens' theorem. By Lemma~\ref{lem:w}~(c),
+$\log w = \tfrac12 e^{-\gamma} \log x + O(1)$, and $\tfrac12 e^{-\gamma} = 0.2807\ldots$.
+So $w \ge x^{0.2805}$ for large $x$, and Proposition~\ref{prop:half} applies. We have
+$\lambda = L\, V(z) \ge L/\log x$, which gives the bound for $\PP(S_w = 0)$. Next,
+$\mu_w \le 2\lambda (1 + 1/w) \le 2 (1 + 1/z)(1 + 1/w)\, L/\log x$ and
+$\log L \le 2 \log\log x$. Hence, for large $x$,
+\[
+4 \mu_w \log L \le \frac{16.01\, L \log\log x}{\log x} \le \frac{16.01}{540} \log x
+ < 0.0297 \log x.
+\]
+So $L^{4\mu_w} \le x^{0.0297}$ and
+$|\cE_1| \le 2.65\, x^{0.0297 - 0.2805} \le 2.65\, x^{-1/4}$. Finally
+$2/w \le 0.35\, x^{-1/4}$.
+\end{proof}
+
+\begin{remark}\label{rem:half}
+The bound \eqref{eq:half-primes} replaces the estimate
+$\E (-1)^{S_z} \ll \lambda^{-1/2}$ of \cite[(3.10)]{Tao}, where $\lambda = L/\log x$. It
+is not sharp. For fixed $\lambda$ and $x \to \infty$ one expects, as in Gallagher's
+calculation \cite{Gallagher}, that $S_w$ is asymptotically Poisson with mean $2\lambda$,
+so that $\PP(S_w = 0)$ tends to $e^{-2\lambda}$. Chebyshev's inequality loses this. A
+sharper bound for $\PP(S_w = 0)$ would remove the factor $\log(2\Lambda)$ from the
+error budgets of Sections \ref{sec:thmB} and \ref{sec:thmC}, and with it a factor
+$(\log\log\log x)^{1/2}$ from Theorems B and C. It would not change the thresholds; see
+Section~\ref{sec:limits}. The identity \eqref{eq:half} is easy to observe numerically. In
+a simulation of the model with $z = 10^6$ and $\lambda = 1$, we find
+$\E (-1)^{S_z} = 7.705 \cdot 10^{-2}$ and $\PP(S_w = 0) = 7.704 \cdot 10^{-2}$; see
+Section~\ref{sec:numerics}.
+\end{remark}
+
+\subsection{Binomial moments}
+
+We quote the following theorem of Kuperberg. It is used for the same purpose in
+\cite[Section~3]{Tao}. Only the first inequality of \cite[(5)]{Kuperberg} is used.
+
+\begin{theorem}[Kuperberg {\cite[Theorem~1.2]{Kuperberg}}]\label{thm:kuperberg}
+There is an absolute constant $C_0 \ge 1$ such that for all integers $k, h \ge 1$,
+\[
+T_k(h) := \sum_{\substack{1 \le h_1, \dots, h_k \le h \\ \text{distinct}}}
+ \fS(\{h_1, \dots, h_k\}) \le C_0\, h^k \prod_{p \le k^3} \Bigl(1 - \frac1p\Bigr)^{-k}.
+\]
+\end{theorem}
+
+\begin{lemma}[Binomial moments]\label{lem:binom}
+In Setting~\ref{set:model}, let $L \le z$ and let $k \ge 1$ be an integer with
+$2 k^2 \le \lfloor z \rfloor$. Then, with $m_k$ as in Lemma~\ref{lem:mertens}~(b),
+\begin{equation}\label{eq:binom-k}
+2^k\, \E \binom{S_z}{k} \le 2 C_0\, \frac{(2 \lambda\, m_k)^k}{k!}.
+\end{equation}
+Consequently, for every integer $r \ge 7$ with $2 (r+1)^2 \le \lfloor z \rfloor$,
+\begin{enumerate}
+\item[(a)] $\displaystyle 2^{r+1}\, \E \binom{S_z}{r+1}
+ \le 2 C_0 \Bigl( \frac{12 e\, \lambda \log(r+1)}{r+1} \Bigr)^{r+1}$, and
+\item[(b)] $\displaystyle \sum_{k=0}^{r} 2^k\, \E \binom{S_z}{k}
+ \le 2 C_0 \exp(12 \lambda \log r)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+By \eqref{eq:binom-moment} and Lemma~\ref{lem:tuple}~(c), with $v = z$ and
+$\exp(k^2/\lfloor z \rfloor) \le e^{1/2} < 2$,
+\[
+\E \binom{S_z}{k} \le 2 V(z)^k \sum_{\substack{\cH \subset \{1, \dots, L\} \\ |\cH| = k}}
+ \fS(\cH) = \frac{2 V(z)^k}{k!}\, T_k(L) \le \frac{2 C_0\, (L V(z)\, m_k)^k}{k!},
+\]
+by Theorem~\ref{thm:kuperberg}. This is \eqref{eq:binom-k}. For (a) take $k = r + 1$ and
+use $m_k \le 6 \log k$ and $k! \ge (k/e)^k$. For (b), Lemma~\ref{lem:mertens}~(b) gives
+$m_k \le \max(9.68, 6 \log r) = 6 \log r$ for $1 \le k \le r$, so the sum is at most
+$1 + 2 C_0 \sum_{k \ge 1} (12 \lambda \log r)^k/k! \le 2 C_0 \exp(12 \lambda \log r)$.
+\end{proof}
+
+\begin{remark}\label{rem:crude}
+Without Theorem~\ref{thm:kuperberg}, one can bound $\PP(\cH \subset \cS_z)$ as in the proof
+of Lemma~\ref{lem:exp}. For $L \ge 300$ this gives
+$2^k\, \E \binom{S_z}{k} \le (4 \lambda \log L)^k/k!$. The factor $\log L$ is of size
+$\log\log x$ in our applications, whereas $m_k \le 6 \log k$ is of size
+$\log\log\log x$. This difference is what allows the threshold $A > 2$ in Theorem~B;
+see Section~\ref{sec:budgetB}.
+\end{remark}
+
+\section{Proof of Theorem B}\label{sec:thmB}
+
+\subsection{The hypothesis}
+
+\begin{lemma}\label{lem:admissible}
+Let $A > 0$. Suppose that there are constants $\eps \in (0, 1)$ and $C_1 > 0$ such that
+\eqref{eq:HL} holds, with $C_1$ in place of $C_{\mathrm{HL}}$, for all $x \ge 10$, all
+$1 \le k \le (\log\log x)^{A}$ and all admissible sets $\cH \subset [0, \log^2 x]$ of
+$k$ integers. Then $\HL{A}$ holds. In particular, Conjecture~1.3 of \cite{Kuperberg}
+implies $\HL{3}$.
+\end{lemma}
+
+\begin{proof}
+Let $\cH$ be a set of $k$ integers that is not admissible. Then $\fS(\cH) = 0$, and
+$\nu_{\cH}(p) = p$ for some prime $p \le k$. If $n \ge 1$ and all $n + h$, $h \in \cH$,
+are prime, then one of them is divisible by $p$, hence equal to $p$. So $n \le p \le k$.
+The left-hand side of \eqref{eq:HL} is therefore at most
+$k \le (\log\log x)^{A} \le C_2\, x^{1 - \eps}$, where $C_2$ depends only on $A$ and
+$\eps$. In \cite{Kuperberg} the main term is written with
+$\mathrm{li}_k(x) = \int_2^x dt/\log^k t$, and the exponent $\eps$ may be decreased.
+\end{proof}
+
+\subsection{Parameters}\label{sec:paramB}
+
+Fix $A > 0$ and assume $\HL{A}$. Decreasing $\eps$ if necessary, we assume
+$\eps \le 1/2$. Let $x$ be large, put $u = \log\log x$, and let
+\begin{equation}\label{eq:paramB}
+Y = \lfloor x^{1 - \eps/2} \rfloor, \qquad r = 2 \lfloor u^{A}/2 \rfloor, \qquad
+\Lambda = \frac{r}{66 \log r}, \qquad H = \lfloor \Lambda \log x \rfloor.
+\end{equation}
+So $r$ is the largest even integer with $r \le u^{A}$. Let $J$ be the set of integers $n$
+with $x < n \le x + Y$, and let $\mathbf{n}$ be a random integer that is uniformly
+distributed on $J$. Let $z = z(x)$ be the prime of Corollary~\ref{cor:half-primes}. For
+an integer $\ell \ge 1$ put
+\[
+N_\ell(n) = \pi(n + \ell) - \pi(n), \qquad
+c(\ell) = \E\, \sigma(\mathbf{n})\, \sigma(\mathbf{n} + \ell) = \E (-1)^{N_\ell(\mathbf{n})}.
+\]
+For each $\ell$ we consider the model of Setting~\ref{set:model} with $L = \ell$ and
+level $z$.
+
+\subsection{Transfer to the model}
+
+\begin{lemma}[Transfer]\label{lem:transferB}
+Let $x$ be sufficiently large. Let $1 \le \ell \le H$ and $1 \le k \le r$ be integers,
+and let $\cH \subset \{1, \dots, \ell\}$ with $|\cH| = k$. Then
+\begin{equation}\label{eq:transferB1}
+\bigl| \PP(\mathbf{n} + h \in \cP \text{ for all } h \in \cH) - \PP(\cH \subset \cS_z) \bigr|
+ \le x^{-\eps/3}.
+\end{equation}
+Consequently
+\begin{equation}\label{eq:transferB2}
+\Bigl| \sum_{k=0}^{r} (-2)^k\, \E \binom{N_\ell(\mathbf{n})}{k}
+ - \sum_{k=0}^{r} (-2)^k\, \E \binom{S_z}{k} \Bigr| \le x^{-\eps/4}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let $X \in \{x, x + Y\}$. Then $k \le r \le u^{A} \le (\log\log X)^{A}$, and
+$\cH \subset [0, \log^2 x]$ because $H \le u^{A} \log x \le \log^2 x$. We apply
+\eqref{eq:HL} at $x + Y$ and at $x$, and subtract. This gives
+\[
+\Bigl| \#\{ n \in J : n + h \in \cP \text{ for all } h \in \cH \}
+ - \fS(\cH) \int_x^{x+Y} \frac{dt}{\log^k t} \Bigr| \le 2 C_{\mathrm{HL}}\, (2x)^{1 - \eps}.
+\]
+For $x \le t \le x + Y$ we have $\log x \le \log t \le \log x + Y/x$, and therefore
+$1 \ge (\log x/\log t)^k \ge 1 - kY/(x \log x)$. Since $|J| = Y$, it follows that
+\[
+\PP(\mathbf{n} + h \in \cP \text{ for all } h \in \cH)
+ = \frac{\fS(\cH)}{\log^k x} \Bigl(1 - \vartheta\, \frac{kY}{x \log x}\Bigr)
+ + \vartheta'\, \frac{2 C_{\mathrm{HL}}\, (2x)^{1 - \eps}}{Y}
+\]
+with $0 \le \vartheta \le 1$ and $|\vartheta'| \le 1$. On the other hand, \eqref{eq:z}
+gives $z \ge x^{1/2}$ for large $x$, so that $\ell \le H \le z$ and
+$2 k^2 \le 2 u^{2A} \le \lfloor z \rfloor$. Hence Lemma~\ref{lem:tuple}~(c) applies with
+$v = z$, and together with \eqref{eq:z} it gives
+\[
+\PP(\cH \subset \cS_z) = \frac{\fS(\cH)}{\log^k x}\, \Xi', \qquad
+1 \le \Xi' \le \Bigl(1 + \frac1z\Bigr)^k \exp\Bigl(\frac{k^2}{\lfloor z \rfloor}\Bigr)
+ \le 1 + \frac{4 k^2}{\lfloor z \rfloor}.
+\]
+In particular $\fS(\cH)/\log^k x \le \PP(\cH \subset \cS_z) \le 1$. Hence the left-hand
+side of \eqref{eq:transferB1} is at most
+\[
+\frac{kY}{x \log x} + \frac{4 k^2}{\lfloor z \rfloor}
+ + \frac{2 C_{\mathrm{HL}}\, (2x)^{1 - \eps}}{Y}
+ \le u^{A} x^{-\eps/2} + 8 u^{2A} x^{-1/2} + 8 C_{\mathrm{HL}}\, x^{-\eps/2},
+\]
+since $Y \ge \tfrac12 x^{1 - \eps/2}$ and $z \ge x^{1/2}$. This is less than
+$x^{-\eps/3}$ for large $x$.
+
+For \eqref{eq:transferB2}, note that $\binom{N_\ell(n)}{k}$ is the number of
+$k$-subsets $\cH \subset \{1, \dots, \ell\}$ such that $n + h \in \cP$ for all
+$h \in \cH$. By \eqref{eq:binom-moment} and \eqref{eq:transferB1}, the terms with index
+$k$ of the two sums differ by at most $2^k \binom{\ell}{k} x^{-\eps/3}$, and the terms
+with $k = 0$ agree. Finally
+$\sum_{k=1}^{r} 2^k \binom{\ell}{k} \le r (2\ell)^r \le (4 \log^2 x)^{u^{A}} = x^{o(1)}$.
+\end{proof}
+
+\begin{proposition}[Correlations]\label{prop:corrB}
+Let $x$ be sufficiently large. For all integers $\ell$ with
+$\tfrac12 \log x < \ell \le H$,
+\[
+c(\ell) \le \frac{\log x}{2\ell} + \eta, \qquad \eta := 3 C_0 \cdot 0.495^{\,r}.
+\]
+\end{proposition}
+
+\begin{proof}
+Since $r$ is even, Lemma~\ref{lem:bonferroni}, applied to $N_\ell(\mathbf{n})$ and then
+to $S_z$, and \eqref{eq:transferB2} give
+\begin{align*}
+c(\ell) = \E (-1)^{N_\ell(\mathbf{n})}
+ &\le \sum_{k=0}^{r} (-2)^k\, \E \binom{N_\ell(\mathbf{n})}{k}
+ \le \sum_{k=0}^{r} (-2)^k\, \E \binom{S_z}{k} + x^{-\eps/4} \\
+ &\le \E (-1)^{S_z} + 2^{r+1}\, \E \binom{S_z}{r+1} + x^{-\eps/4}.
+\end{align*}
+We have $\ell > \tfrac12 \log x \ge \max(L_0, 300)$ and
+$\ell \le H \le u^{A} \log x \le \log^2 x/(540 u)$. So
+Corollary~\ref{cor:half-primes} gives $\E (-1)^{S_z} \le \log x/(2\ell) + 3 x^{-1/4}$.
+Next, $\lambda = \ell\, V(z) \le (1 + 1/z)\, \ell/\log x \le (1 + 1/z)\, \Lambda$. The
+function $t \mapsto \log t/t$ is decreasing for $t \ge e$, so
+$\log(r+1)/(r+1) \le \log r/r = 1/(66 \Lambda)$. For large $x$ we have $\ell \le z$,
+$r \ge 7$ and $2 (r+1)^2 \le \lfloor z \rfloor$. By Lemma~\ref{lem:binom}~(a),
+\[
+2^{r+1}\, \E \binom{S_z}{r+1} \le 2 C_0 \Bigl( \frac{12 e}{66} \Bigl(1 + \frac1z\Bigr) \Bigr)^{r+1}
+ \le 2 C_0 \cdot 0.495^{\,r+1} < C_0 \cdot 0.495^{\,r},
+\]
+because $12 e/66 = 0.4942\ldots$. Finally $3 x^{-1/4} + x^{-\eps/4} \le 2 C_0 \cdot 0.495^{\,r}$
+for large $x$, since $r \le (\log\log x)^{A}$.
+\end{proof}
+
+\subsection{The van der Corput step}
+
+\begin{proposition}[Short intervals]\label{prop:shortB}
+As $x \to \infty$,
+\[
+\Bigl| \frac1Y \sum_{x < n \le x + Y} \sigma(n) \Bigr|
+ \le (1 + o(1)) \Bigl( \frac{1 + \log(2\Lambda)}{\Lambda} \Bigr)^{1/2}
+ = \bigl( \sqrt{66} + o(1) \bigr)\, \frac{A \log u}{u^{A/2}}.
+\]
+\end{proposition}
+
+\begin{proof}
+We apply Corollary~\ref{cor:vdc} with $a = \lfloor x \rfloor + 1$ and $b = a + Y$, so
+that the integers in $[a, b)$ are the elements of $J$. Here $c(0) = 1$. Let
+$\ell_0 = \lfloor \tfrac12 \log x \rfloor$, so that $1 \le \ell_0 < H$ for large $x$.
+For $1 \le \ell \le \ell_0$ we use
+$c(\ell) \le 1$, and for $\ell_0 < \ell < H$ we use Proposition~\ref{prop:corrB}. These
+upper bounds are non-negative and $0 \le 1 - \ell/H \le 1$. So
+\[
+\frac2H \sum_{\ell=1}^{H-1} \Bigl(1 - \frac{\ell}{H}\Bigr) c(\ell)
+ \le \frac{2 \ell_0}{H} + \frac{\log x}{H} \sum_{\ell_0 < \ell < H} \frac{1}{\ell} + 2\eta
+ \le \frac{\log x}{H} \Bigl(1 + \log \frac{H}{\ell_0}\Bigr) + 2\eta.
+\]
+Since $H \ge \Lambda \log x - 1$ and $\ell_0 \ge \tfrac12 \log x - 1$, we have
+$\log x/H = (1 + o(1))/\Lambda$ and $H/\ell_0 \le (2 + o(1))\, \Lambda$. The terms $1/H$,
+$2\eta$ and $2H/Y$ are $o(1/\Lambda)$, because $\Lambda \le u^{A}$ and
+$r \ge u^{A} - 2$. This proves the inequality. For the last equality, note that
+$r = (1 + o(1))\, u^{A}$, so that $\log r = (A + o(1)) \log u$,
+$\Lambda = (1 + o(1))\, u^{A}/(66 A \log u)$ and
+$1 + \log(2\Lambda) = (A + o(1)) \log u$.
+\end{proof}
+
+\subsection{The error budget}\label{sec:budgetB}
+
+Table~\ref{tab:budgetB} lists the terms that enter the bound for the square of the mean
+of $\sigma$ over $J$ in the proof of Proposition~\ref{prop:shortB}.
+
+\begin{table}[ht]
+\caption{Error budget for Theorem~B}\label{tab:budgetB}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Term & Source & Size & Constraint \\
+\midrule
+lags $\ell \le \frac12 \log x$, and $\ell = 0$ & trivial bound & $1/\Lambda + 1/H$ & none \\
+lags $\frac12 \log x < \ell < H$ & $\PP(S_w = 0)$, Lemma~\ref{lem:var}
+ & $\log(2\Lambda)/\Lambda$ & $\ell \ge L_0$ \\
+half-sieve error & $\cE_1$, Corollary~\ref{cor:half-primes}
+ & $2.65\, x^{-1/4}$ & $\Lambda \le \log x/(540 u)$ \\
+Bonferroni tail & Lemma~\ref{lem:binom}~(a) & $2 C_0 \cdot 0.495^{\,r+1}$
+ & $r \ge 66 \Lambda \log r$ \\
+prime tuples & $\HL{A}$, \eqref{eq:transferB2} & $x^{-\eps/4}$ & $r \le u^{A}$ \\
+shifts & Corollary~\ref{cor:vdc} & $2H/Y$ & none \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The first two rows dominate, and give $|E(x)| \ll x\, (\log \Lambda/\Lambda)^{1/2}$.
+Suppose that the target is $E(x) \ll x/u^{1+\delta}$. Then we need
+\[
+\Lambda \approx (2 + 2\delta)\, u^{2 + 2\delta} \log u, \qquad
+r = 66 \Lambda \log r \approx 66\, (2 + 2\delta)^2\, u^{2 + 2\delta} \log^2 u.
+\]
+The fifth row requires $r \le u^{A}$. So the argument works exactly when
+$A > 2 + 2\delta$ for some $\delta > 0$, that is, when $A > 2$. Two comparisons explain
+the role of the two inputs.
+\begin{itemize}
+\item With the bound $\E (-1)^{S_z} \ll \lambda^{-1/2}$ of \cite{Tao} in place of
+Corollary~\ref{cor:half-primes}, the second row becomes $\Lambda^{-1/2}$. Then
+$\Lambda \approx u^{4 + 4\delta}$ is needed, and the threshold is $A > 4$.
+\item With the bound of Remark~\ref{rem:crude} in place of
+Theorem~\ref{thm:kuperberg}, the fourth row becomes
+$(4 e \lambda \log L/r)^r$ with $\log L \approx u$. Then
+$r \gg \Lambda u \approx u^{3 + 2\delta} \log u$ is needed, and the threshold is
+$A > 3$. So no extra factor $\log\log x$ enters only because of Kuperberg's theorem,
+which replaces $\log L$ by $6 \log r$.
+\end{itemize}
+In particular, the exponent $A = 3$ of Kuperberg's conjecture is reached only with both
+the half-sifted bound and Theorem~\ref{thm:kuperberg}. The second input is used in the
+same way in \cite{Tao}. The first is new.
+
+\subsection{Completion of the proof}
+
+\begin{proof}[Proof of Theorem~B]
+Write
+\[
+Y(t) = \lfloor t^{1 - \eps/2} \rfloor \qquad\text{and}\qquad
+\beta(t) = 8.15\, A\, \frac{\log\log\log t}{(\log\log t)^{A/2}}.
+\]
+Since $\sqrt{66} < 8.15$, Proposition~\ref{prop:shortB} gives a number $x_1$ such that
+\begin{equation}\label{eq:shortB}
+\Bigl| \sum_{t < n \le t + Y(t)} \sigma(n) \Bigr| \le \beta(t)\, Y(t) \qquad (t \ge x_1).
+\end{equation}
+Let $X \ge x_1^2$. Put $t_0 = \lceil \sqrt{X} \rceil$ and $t_{i+1} = t_i + Y(t_i)$, and
+let $I$ be the least index with $t_I \ge X$. The intervals $(t_i, t_{i+1}]$ with
+$i < I$ are disjoint, and their union is $(t_0, t_I]$. Moreover
+$t_I - X \le Y(t_{I-1}) \le X^{1 - \eps/2}$. For $\sqrt{X} \le t \le X$ we have
+$\log\log X - \log 2 \le \log\log t \le \log\log X$, hence
+$\beta(t) \le (1 + o(1))\, \beta(X)$. By \eqref{eq:shortB},
+\[
+|E(X)| \le t_0 + \sum_{i < I} \beta(t_i)\, Y(t_i) + (t_I - X + 1)
+ \le (1 + o(1))\, \beta(X)\, X + O\bigl( X^{1 - \eps/2} + X^{1/2} \bigr).
+\]
+This is at most $8.2\, A\, X \log\log\log X/(\log\log X)^{A/2}$ for large $X$, which is
+\eqref{eq:thmB}.
+
+Let $A > 2$. Choose $m_1$ so large that \eqref{eq:thmB} holds for $x \ge m_1$ and that
+$t \mapsto \log t/t^{A/2}$ is decreasing for $t \ge \log\log m_1$. Put
+$\varphi(m) = 1$ for $m < m_1$ and
+\[
+\varphi(m) = \min\Bigl\{ 1,\ 8.2\, A\, \frac{\log\log\log m}{(\log\log m)^{A/2}} \Bigr\}
+\qquad (m \ge m_1).
+\]
+Then $\varphi$ is non-increasing, $|E(x)| \le x\, \varphi(x)$ for all $x \ge 2$, and
+\eqref{eq:phi-sum} holds by the integral test, because
+$\int^{\infty} t^{-A/2} \log t\, dt < \infty$. Proposition~\ref{prop:criterion} gives the
+convergence of both series.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~B.1]
+By Lemma~\ref{lem:admissible}, Conjecture~1.3 of \cite{Kuperberg} implies $\HL{3}$. Apply
+Theorem~B with $A = 3$.
+\end{proof}
+
+\section{Proof of Theorems C and \texorpdfstring{C$'$}{C'}}\label{sec:thmC}
+
+Throughout this section $C > 0$ is fixed, and $I_j$, $u_j$, $y_j$, $R$, $q_n$, $N_R$,
+$\sigma_R$, $E_R$ are as in Definition~\ref{def:R}.
+
+\subsection{Sieve lemmas for tuples of rough integers}
+
+Let $y \ge 2$. Let $\cH$ be a finite set of non-negative integers and let $J$ be a finite
+interval of integers $n \ge 2$. We put
+\[
+V_{\cH}(y) = \prod_{p \le y} \Bigl(1 - \frac{\nu_{\cH}(p)}{p}\Bigr), \qquad
+\Psi(J, \cH, y) = \#\{ n \in J : \Pm(n + h) > y \text{ for all } h \in \cH \}.
+\]
+By Lemma~\ref{lem:tuple}~(a), $V_{\cH}(y)$ is the probability that
+$\cH \subset \cS_y$ in the model of Setting~\ref{set:model} with level $z = y$, when
+$\cH \subset \{1, \dots, L\}$. In particular
+\begin{equation}\label{eq:model-y}
+\E \binom{S_y}{k} = \sum_{\substack{\cH \subset \{1, \dots, L\} \\ |\cH| = k}} V_{\cH}(y).
+\end{equation}
+
+\begin{lemma}[Dimension]\label{lem:dimension}
+Let $y \ge 2$ and let $\cH$ be a set of $k \ge 1$ integers with $\nu_{\cH}(p) < p$ for
+all primes $p \le y$. Let $h$ be the multiplicative function with
+$h(p) = \nu_{\cH}(p)/p$ for $p \le y$, $h(p) = 0$ for $p > y$, and $h(p^i) = 0$ for
+$i \ge 2$. Then
+\begin{enumerate}
+\item[(a)] $V_{\cH}(y) \ge (16 \sqrt{e})^{-k}\, V(y)^k$, and
+\item[(b)] for all real numbers $2 \le w_1 \le z_1$,
+\[
+\prod_{w_1 \le p < z_1} (1 - h(p))^{-1}
+ \le (32 \sqrt{e})^{k} \Bigl( \frac{\log z_1}{\log w_1} \Bigr)^{k}.
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Let $p \le y$. If $p \le 2k$, then $(1 - h(p))^{-1} \le p$, because
+$\nu_{\cH}(p) \le p - 1$. If $p > 2k$, then $\nu_{\cH}(p) \le k$, and
+Lemma~\ref{lem:tuple}~(b) gives
+$(1 - h(p))^{-1} \le (1 - k/p)^{-1} \le (1 - 1/p)^{-k} \exp(k^2/p^2)$. We have
+$\prod_{p \le 2k} p \le 16^k$ by Lemma~\ref{lem:mertens}~(e), and
+$\sum_{p > 2k} k^2/p^2 \le k/2$. Hence, for every set $\mathcal{Q}$ of primes,
+\[
+\prod_{p \in \mathcal{Q}} (1 - h(p))^{-1}
+ \le (16 \sqrt{e})^{k} \prod_{p \in \mathcal{Q}} \Bigl(1 - \frac1p\Bigr)^{-k}.
+\]
+The set of all $p \le y$ gives (a). The set of all $p$ with $w_1 \le p < z_1$ and
+Lemma~\ref{lem:mertens}~(c) give (b).
+\end{proof}
+
+The next lemma is the sieve input of Theorem~C. It is a fundamental lemma in the manner of
+Brun and Hooley \cite{Hooley, FH}: the primes are split into dyadic blocks on the scale of
+$\log p$, and Brun's pure sieve is applied in each block. The dependence on the number $k$
+of sifted residue classes is explicit.
+
+\begin{lemma}[Tuples of rough integers: Brun--Hooley sieve]\label{lem:S}
+Let $y \ge 2$ and $k \ge 1$. Let $\cH$ be a set of $k$ non-negative integers, and let
+$J$ be an interval of $Y$ integers $n \ge 2$. Put $z = \lfloor y \rfloor + 1$, let
+$s \ge 200 k$ be a real number, and let $D = z^{s}$. Then
+\[
+\bigl| \Psi(J, \cH, y) - Y\, V_{\cH}(y) \bigr|
+ \le e^{12 k - s}\, Y\, V_{\cH}(y) + D\, (e \log D)^{k}.
+\]
+\end{lemma}
+
+\begin{proof}
+If $\nu_{\cH}(p) = p$ for some $p \le y$, then for every $n$ one of the numbers $n + h$
+is divisible by $p$, and $\Psi(J, \cH, y) = 0 = V_{\cH}(y)$. Assume now that
+$\nu_{\cH}(p) < p$ for all $p \le y$, and let $h$ be as in Lemma~\ref{lem:dimension}.
+Put $P = \prod_{p < z} p = \prod_{p \le y} p$ and $F(n) = \prod_{h' \in \cH} (n + h')$. Then
+$\Psi(J, \cH, y)$ is the number of $n \in J$ with $(F(n), P) = 1$. Let $d \mid P$. By the
+Chinese remainder theorem, the congruence $F(n) \equiv 0 \pmod{d}$ has
+$\nu(d) := \prod_{p \mid d} \nu_{\cH}(p)$ solutions modulo $d$. Hence
+\begin{equation}\label{eq:rd}
+\#\{ n \in J : d \mid F(n) \} = Y\, h(d) + r_d, \qquad |r_d| \le \nu(d) \le k^{\omega(d)},
+\end{equation}
+where $\omega(d)$ is the number of prime factors of $d$.
+
+\emph{Step 1: the blocks.} For $i \ge 0$ let $\mathcal{Q}_i$ be the set of primes $p$ with
+$z^{2^{-i-1}} \le p < z^{2^{-i}}$, and let $B$ be the largest $i$ with $z^{2^{-i}} > 2$. Then
+$\mathcal{Q}_0, \dots, \mathcal{Q}_B$ is a partition of the set of primes $p < z$. Put
+\[
+V_i = \prod_{p \in \mathcal{Q}_i} (1 - h(p)), \qquad \Sigma_i = \sum_{p \in \mathcal{Q}_i} h(p),
+\qquad\text{so that}\qquad \prod_{i=0}^{B} V_i = V_{\cH}(y).
+\]
+We apply Lemma~\ref{lem:dimension}~(b) with $z_1 = z^{2^{-i}}$ and
+$w_1 = \max(2, z^{2^{-i-1}})$. Since $\log z_1 \le 2 \log w_1$, it gives
+\begin{equation}\label{eq:block-V}
+V_i^{-1} \le (64 \sqrt{e})^{k} \le e^{4.66 k}, \qquad
+\Sigma_i \le \sum_{p \in \mathcal{Q}_i} \log \frac{1}{1 - h(p)} = \log V_i^{-1} \le 4.66\, k.
+\end{equation}
+Let $m$ be the largest even integer with $2m + 5 \le s$. For $0 \le i \le B$ put
+\[
+m_i = m + 2i, \qquad t_i = m_i + 1, \qquad
+\eps_i = \frac{\Sigma_i^{t_i}}{t_i!\, V_i}, \qquad \delta = \sum_{i=0}^{B} \eps_i.
+\]
+All $m_i$ are even. We have $m > (s - 5)/2 - 2$, so that
+$t_i > s/2 - 3.5 + 2i \ge 96\, k$. Since $96 > 4.66\, e^3$ and $t! \ge (t/e)^t$,
+\eqref{eq:block-V} gives
+\[
+\eps_i \le e^{4.66 k} \Bigl( \frac{4.66\, e\, k}{t_i} \Bigr)^{t_i} \le e^{4.66 k - 2 t_i}
+ \le e^{4.66 k + 7 - s - 4i}.
+\]
+Hence $\delta \le 1.02\, e^{4.66 k + 7 - s}$. In particular $\delta < 0.01$, so that
+$e^{\delta} - 1 \le 1.01\, \delta$, and
+\begin{equation}\label{eq:delta}
+\max(\delta,\, e^{\delta} - 1) \le e^{4.66 k + 7.04 - s} \le e^{12 k - s}.
+\end{equation}
+
+\emph{Step 2: the combinatorial inequality.} For integers $\omega, T \ge 0$,
+\begin{equation}\label{eq:alternating}
+\sum_{a=0}^{T} (-1)^a \binom{\omega}{a} = \ind_{\omega = 0}
+ + (-1)^{T} \binom{\omega - 1}{T}\, \ind_{\omega \ge 1}.
+\end{equation}
+Let $\omega_0, \dots, \omega_B \ge 0$ be integers, and put
+\[
+X_i = \ind_{\omega_i = 0}, \qquad U_i = \sum_{a=0}^{m_i} (-1)^a \binom{\omega_i}{a}, \qquad
+G_i = \binom{\omega_i}{t_i}.
+\]
+Since $m_i$ is even and $\binom{\omega - 1}{m_i} \le \binom{\omega}{m_i + 1}$ for
+$\omega \ge 1$, \eqref{eq:alternating} gives $0 \le X_i \le U_i \le X_i + G_i$. Therefore
+\[
+0 \le \prod_{i} U_i - \prod_{i} X_i
+ = \sum_{i=0}^{B} \Bigl( \prod_{j < i} X_j \Bigr) (U_i - X_i) \Bigl( \prod_{j > i} U_j \Bigr)
+ \le \sum_{i=0}^{B} G_i \prod_{j \ne i} U_j,
+\]
+that is,
+\begin{equation}\label{eq:BH}
+\prod_{i} U_i - \sum_{i=0}^{B} G_i \prod_{j \ne i} U_j \le \prod_{i} X_i \le \prod_{i} U_i.
+\end{equation}
+
+\emph{Step 3: the sieve.} Let $n \in J$, and apply \eqref{eq:BH} with $\omega_i$ equal to
+the number of $p \in \mathcal{Q}_i$ that divide $F(n)$. Then $\prod_i X_i$ is the indicator
+of $(F(n), P) = 1$. Let $\mathcal{D}^{+}$ be the set of $d \mid P$ that have, for each $i$,
+at most $m_i$ prime factors in $\mathcal{Q}_i$. Let $\mathcal{D}_i$ be the set of $d \mid P$
+that have exactly $t_i$ prime factors in $\mathcal{Q}_i$ and, for each $j \ne i$, at most
+$m_j$ prime factors in $\mathcal{Q}_j$. The sets
+$\mathcal{D}^{+}, \mathcal{D}_0, \dots, \mathcal{D}_B$ are pairwise disjoint; let
+$\mathcal{D}^{-}$ be their union. Since $t_i$ is odd,
+\[
+\prod_{i} U_i = \sum_{\substack{d \in \mathcal{D}^{+} \\ d \mid F(n)}} \mu(d), \qquad
+G_i \prod_{j \ne i} U_j = - \sum_{\substack{d \in \mathcal{D}_i \\ d \mid F(n)}} \mu(d).
+\]
+We insert this in \eqref{eq:BH}, sum over $n \in J$, and use \eqref{eq:rd}. This gives
+\begin{equation}\label{eq:BH-sum}
+\sum_{d \in \mathcal{D}^{-}} \mu(d)\, (Y\, h(d) + r_d) \le \Psi(J, \cH, y)
+ \le \sum_{d \in \mathcal{D}^{+}} \mu(d)\, (Y\, h(d) + r_d).
+\end{equation}
+A prime in $\mathcal{Q}_i$ is less than $z^{2^{-i}}$, and an element of $\mathcal{D}^{-}$ has at
+most one prime factor more than the numbers $m_i$ allow. So every
+$d \in \mathcal{D}^{-}$ satisfies $d \le z^{\beta}$ with
+\[
+\beta = 1 + \sum_{i \ge 0} (m + 2i)\, 2^{-i} = 2m + 5 \le s,
+\]
+that is, $d \le D$. By Lemma~\ref{lem:mertens}~(d), the terms with $r_d$ contribute to
+either side of \eqref{eq:BH-sum} at most
+\[
+\sum_{d \le D} \mu^2(d)\, k^{\omega(d)} \le D \sum_{d \le D} \frac{\mu^2(d)\, k^{\omega(d)}}{d}
+ \le D \prod_{p \le D} \Bigl(1 + \frac{k}{p}\Bigr) \le D\, (e \log D)^{k}.
+\]
+
+\emph{Step 4: the main terms.} Select each prime $p < z$ at random with probability $h(p)$,
+independently, and let $\omega_i$ now be the number of selected primes in
+$\mathcal{Q}_i$. All prime factors of $d$ are selected with probability $h(d)$. So the
+computation of Step~3 gives
+\[
+\sum_{d \in \mathcal{D}^{+}} \mu(d)\, h(d) = \prod_{i} \E\, U_i, \qquad
+\sum_{d \in \mathcal{D}^{-}} \mu(d)\, h(d) = \prod_{i} \E\, U_i
+ - \sum_{i=0}^{B} \E\, G_i \prod_{j \ne i} \E\, U_j.
+\]
+Here $\E X_i = V_i$. Moreover $\E\, G_i$ is the sum of $h(d)$ over the products $d$ of $t_i$
+distinct primes of $\mathcal{Q}_i$, so that
+$\E\, G_i \le \Sigma_i^{t_i}/t_i! = \eps_i V_i$. From $X_i \le U_i \le X_i + G_i$ we get
+$V_i \le \E\, U_i \le (1 + \eps_i)\, V_i$. Hence, by \eqref{eq:delta},
+\begin{align*}
+\sum_{d \in \mathcal{D}^{+}} \mu(d)\, h(d)
+ &\le V_{\cH}(y) \prod_{i} (1 + \eps_i) \le e^{\delta}\, V_{\cH}(y)
+ \le (1 + e^{12 k - s})\, V_{\cH}(y), \\
+\sum_{d \in \mathcal{D}^{-}} \mu(d)\, h(d)
+ &\ge \Bigl( \prod_{i} \E\, U_i \Bigr) \Bigl( 1 - \sum_{i=0}^{B} \eps_i \Bigr)
+ \ge (1 - \delta)\, V_{\cH}(y) \ge (1 - e^{12 k - s})\, V_{\cH}(y).
+\end{align*}
+In the second line we used $\E\, G_i \le \eps_i\, \E\, U_i$ and $\delta < 1$. Together with
+\eqref{eq:BH-sum} and the bound for the remainders, this proves the lemma.
+\end{proof}
+
+The next lemma is Brun's pure sieve \cite[Chapter~2]{HR}, with the dependence on the
+number $k$ of sifted residue classes made explicit. It is weaker than
+Lemma~\ref{lem:S}: the remainder has size $y^{O(k \log\log y)}$ instead of $y^{O(k)}$.
+
+\begin{lemma}[Tuples of rough integers: Brun's pure sieve]\label{lem:brun}
+Let $y \ge 300$ and let $1 \le k \le r$ be integers. Let $\cH$ be a set of $k$
+non-negative integers, and let $J$ be an interval of $Y$ integers $n \ge 2$. Put
+$t = \lceil e^2 r\, (\log\log y + 1) \rceil$. Then
+\[
+\bigl| \Psi(J, \cH, y) - Y\, V_{\cH}(y) \bigr|
+ \le e^{-3r}\, Y\, V_{\cH}(y) + (k y)^{t+1}.
+\]
+\end{lemma}
+
+\begin{proof}
+As in the previous proof we may assume that $\nu_{\cH}(p) < p$ for all $p \le y$, and we
+keep the notation $F$, $P$, $h$, $\nu$, $r_d$. Let $m$ be a squarefree integer, and let
+$T \ge 0$ be an integer. By \eqref{eq:alternating} with $\omega = \omega(m)$, the sum
+\[
+\sum_{\substack{d \mid m \\ \omega(d) \le T}} \mu(d) = \sum_{a=0}^{T} (-1)^a \binom{\omega(m)}{a}
+\]
+is at least $\ind_{m = 1}$ if $T$ is even, and at most $\ind_{m = 1}$ if $T$ is odd.
+We apply this with $m = (F(n), P)$ and sum over $n \in J$. For even $T$ we obtain
+\[
+\Psi(J, \cH, y) \le \sum_{\substack{d \mid P \\ \omega(d) \le T}} \mu(d)\, (Y\, h(d) + r_d),
+\]
+and for odd $T$ the reverse inequality. Since
+$\sum_{d \mid P} \mu(d)\, h(d) = V_{\cH}(y)$, it remains to bound two quantities.
+
+Put $\Sigma = \sum_{p \le y} h(p)$. By Lemma~\ref{lem:mertens}~(d),
+$\Sigma \le k\, (\log\log y + 1) \le t/e^2$. The sum of $h(d)$ over the $d \mid P$ with
+$\omega(d) = i$ is at most $\Sigma^i/i! \le (e \Sigma/i)^i$. For $T \ge t$ this gives
+\[
+\Bigl| \sum_{\substack{d \mid P \\ \omega(d) > T}} \mu(d)\, h(d) \Bigr|
+ \le \sum_{i > T} \Bigl( \frac{e \Sigma}{i} \Bigr)^{i} \le \sum_{i > t} e^{-i} \le e^{-t}.
+\]
+The number of $d \mid P$ with $\omega(d) \le T$ is at most $(1 + \pi(y))^{T} \le y^{T}$,
+and $|r_d| \le k^{T}$ for these $d$. We use the two values $T \in \{t, t+1\}$, one even
+and one odd, and obtain
+\[
+\bigl| \Psi(J, \cH, y) - Y\, V_{\cH}(y) \bigr| \le Y e^{-t} + (k y)^{t+1}.
+\]
+Finally, by Lemma~\ref{lem:dimension}~(a) and Lemma~\ref{lem:mertens}~(a),
+$V_{\cH}(y) \ge (32 \sqrt{e}\, \log y)^{-k}$. Since $\log(32 \sqrt{e}) < 3.97$,
+$k \le r$ and $t \ge e^2 r\, (\log\log y + 1)$,
+\[
+\frac{e^{-t}}{V_{\cH}(y)} \le \exp\bigl( -(e^2 - 1)\, r \log\log y - (e^2 - 3.97)\, r \bigr)
+ \le e^{-3r}. \qedhere
+\]
+\end{proof}
+
+\subsection{Parameters}\label{sec:paramC}
+
+Let $j$ be large. In Sections \ref{sec:paramC}--\ref{sec:proofCa} we write
+\begin{equation}\label{eq:paramC1}
+x = 2^j, \qquad u = u_j = \log\log x, \qquad y = y_j, \qquad\text{so that}\qquad
+\log y = \frac{\log x}{u^{C}},
+\end{equation}
+and
+\begin{equation}\label{eq:paramC2}
+r = 2 \Bigl\lfloor \frac{u^{C}}{402} \Bigr\rfloor, \qquad
+\Lambda = \frac{r}{66 \log r}, \qquad
+H = \Bigl\lfloor \frac{\Lambda}{V(y)} \Bigr\rfloor, \qquad
+D = (\lfloor y \rfloor + 1)^{200 r}.
+\end{equation}
+So $r \le u^{C}/201$. We use the model of Setting~\ref{set:model} with level $z = y$, and $w$ denotes the
+prime of Lemma~\ref{lem:w} for this level. For large $j$ the following holds.
+\begin{enumerate}
+\item[(P1)] $V(y) \le 1/4$ by Mertens' theorem, and $1/V(y) \le 2 \log y$ by
+Lemma~\ref{lem:mertens}~(a).
+\item[(P2)] $H \le 2 \Lambda \log y \le 2 r \log x/u^{C} \le \tfrac{2}{201} \log x$.
+\item[(P3)] $\log D \le \tfrac{200}{201}\, u^{C}\, (\log y + 1/y) \le \tfrac{200}{201} \log x + 1$.
+\item[(P4)] $\log w = \tfrac12 \log y + O(1)$ by Lemma~\ref{lem:w}~(c), so that
+$H \le w/2 < y$. Moreover $r \ge 7$ and $2 (r+1)^2 \le \lfloor y \rfloor$.
+\end{enumerate}
+
+\subsection{Transfer to the model}
+
+\begin{proposition}[Correlations]\label{prop:corrC}
+Let $j$ be sufficiently large. Let $J \subset I_j$ be an interval that contains
+$Y \ge 2^j/(2 u^{C})$ integers and satisfies $\max J + H < 2^{j+1}$. For $\ell \ge 1$ put
+\[
+c_J(\ell) = \frac1Y \sum_{n \in J} \sigma_R(n)\, \sigma_R(n + \ell).
+\]
+Then, for all integers $\ell$ with $1/(2 V(y)) < \ell \le H$,
+\[
+c_J(\ell) \le \frac{1}{2 \ell\, V(y)} + \eta_C, \qquad
+\eta_C := 3 w^{-1/2} + 3 C_0\, e^{-0.7 r} + x^{-1/400}.
+\]
+\end{proposition}
+
+\begin{proof}
+Let $n \in J$ and $1 \le \ell \le H$. The integers $n, n+1, \dots, n + \ell$ lie in
+$I_j$. For these integers, membership in $R$ means that the least prime factor exceeds
+$y$. Hence
+\[
+N_R(n + \ell) - N_R(n) = S_\ell(n) := \#\{ 1 \le h \le \ell : \Pm(n + h) > y \},
+\]
+and $\sigma_R(n)\, \sigma_R(n + \ell) = (-1)^{S_\ell(n)}$. For $k \ge 0$, the number
+$\binom{S_\ell(n)}{k}$ counts the $k$-subsets $\cH \subset \{1, \dots, \ell\}$ with
+$\Pm(n + h) > y$ for all $h \in \cH$. So
+$\sum_{n \in J} \binom{S_\ell(n)}{k} = \sum_{\cH} \Psi(J, \cH, y)$. Let $S_y$ be the
+number of survivors in the model with $L = \ell$ and level $y$. By
+Lemma~\ref{lem:S} with $s = 200 r \ge 200 k$ and by \eqref{eq:model-y}, for
+$1 \le k \le r$,
+\begin{equation}\label{eq:transferC}
+\Bigl| \frac1Y \sum_{n \in J} \binom{S_\ell(n)}{k} - \E \binom{S_y}{k} \Bigr|
+ \le e^{12 k - 200 r}\, \E \binom{S_y}{k} + \binom{\ell}{k} \frac{D\, (e \log D)^{k}}{Y}.
+\end{equation}
+The relative errors add up because all the main terms $V_{\cH}(y)$ are non-negative.
+For $k = 0$ both terms on the left equal $1$. Since $r$ is even,
+Lemma~\ref{lem:bonferroni}, applied to $S_\ell(n)$ and then to $S_y$, and
+\eqref{eq:transferC} give
+\begin{align*}
+c_J(\ell) &\le \sum_{k=0}^{r} (-2)^k\, \frac1Y \sum_{n \in J} \binom{S_\ell(n)}{k} \\
+ &\le \sum_{k=0}^{r} (-2)^k\, \E \binom{S_y}{k}
+ + e^{-188 r} \sum_{k=0}^{r} 2^k\, \E \binom{S_y}{k}
+ + \frac{D}{Y} \sum_{k=1}^{r} (2 e\, \ell \log D)^{k} \\
+ &\le \E (-1)^{S_y} + 2^{r+1}\, \E \binom{S_y}{r+1}
+ + e^{-188 r} \sum_{k=0}^{r} 2^k\, \E \binom{S_y}{k}
+ + \frac{D}{Y}\, (4 e\, \ell \log D)^{r}.
+\end{align*}
+We bound the four terms. Put $\lambda = \ell\, V(y)$, so that
+$\tfrac12 < \lambda \le \Lambda$.
+
+\emph{First term.} We have $\ell > 1/(2 V(y)) \ge \max(L_0, 300)$ for large $j$, and
+$\ell \le H \le w/2$ by (P4). Proposition~\ref{prop:half} gives
+$\E (-1)^{S_y} \le 1/(2\lambda) + 2/w + 2.65\, \ell^{4 \mu_w}/w$. Here
+$\mu_w \le 2 \lambda (1 + 1/w) \le 2.01\, \Lambda$ and $\log \ell \le \log H \le u$ by
+(P2), so that $\ell^{4 \mu_w} \le \exp(8.04\, \Lambda u)$. Now
+$\Lambda u \le r u \le u^{C+1}$, whereas $\log w = e^{u}/(2 u^{C}) + O(1)$ by (P4) and
+\eqref{eq:paramC1}. So $\ell^{4 \mu_w} \le w^{1/2}$ for large $j$, and
+$\E (-1)^{S_y} \le 1/(2\lambda) + 3 w^{-1/2}$.
+
+\emph{Second term.} As in the proof of Proposition~\ref{prop:corrB},
+$12 e \lambda \log(r+1)/(r+1) \le 12 e/66 < 0.495$. By (P4) we have $\ell \le y$, $r \ge 7$ and $2 (r+1)^2 \le \lfloor y \rfloor$. So
+Lemma~\ref{lem:binom}~(a) applies with $z = y$ and gives
+$2^{r+1}\, \E \binom{S_y}{r+1} \le 2 C_0 \cdot 0.495^{\,r+1} \le C_0\, e^{-0.7 r}$.
+
+\emph{Third term.} By Lemma~\ref{lem:binom}~(b) and
+$12 \lambda \log r \le 12 \Lambda \log r = \tfrac{12}{66}\, r < 0.19\, r$, the third term
+is at most $2 C_0\, e^{-188 r + 0.19 r} \le 2 C_0\, e^{-0.7 r}$.
+
+\emph{Fourth term.} By (P2) and (P3), $\ell \le \log x$ and $\log D \le \log x$, so
+$(4 e\, \ell \log D)^{r} \le \exp(r (2u + 3)) = x^{o(1)}$, because
+$r u \le u^{C+1} = o(\log x)$. By (P3) and the hypothesis on $Y$,
+$D/Y \le 2 e\, u^{C} x^{-1/201}$. So the fourth term is at most $x^{-1/400}$ for
+large $j$.
+\end{proof}
+
+\subsection{Proof of Theorem~C~(a)}\label{sec:proofCa}
+
+\begin{proposition}[Intervals in a block]\label{prop:blockC}
+As $j \to \infty$, uniformly for all intervals $J \subset I_j$ that contain at least
+$2^j/u_j^{C}$ integers,
+\[
+\Bigl| \frac{1}{|J|} \sum_{m \in J} \sigma_R(m) \Bigr|
+ \le (1 + o(1)) \Bigl( \frac{1 + \log(2\Lambda)}{\Lambda} \Bigr)^{1/2}
+ = \bigl( \sqrt{13266} + o(1) \bigr)\, \frac{C \log u_j}{u_j^{C/2}}.
+\]
+\end{proposition}
+
+\begin{proof}
+Let $J'$ be the interval $J$ without its last $H$ elements, and let $Y = |J'|$. Then
+$Y \ge 2^j/(2 u^{C})$ and $\max J' + H < 2^{j+1}$. The sums of $\sigma_R$ over $J$ and
+over $J'$ differ by at most $H \le \log x$, which is negligible. We apply
+Corollary~\ref{cor:vdc} to $\sigma_R$ on $J'$, with $c(0) = 1$ and $c(\ell) = c_{J'}(\ell)$.
+Let $\ell_0 = \lfloor 1/(2 V(y)) \rfloor$, so that $1 \le \ell_0 < H < |J|$ for large
+$j$. For $1 \le \ell \le \ell_0$ we use $c(\ell) \le 1$, and for $\ell_0 < \ell < H$ we use
+Proposition~\ref{prop:corrC}. These upper bounds are non-negative and
+$0 \le 1 - \ell/H \le 1$. So
+\[
+\frac2H \sum_{\ell=1}^{H-1} \Bigl(1 - \frac{\ell}{H}\Bigr) c(\ell)
+ \le \frac{2 \ell_0}{H} + \frac{1}{H V(y)} \sum_{\ell_0 < \ell < H} \frac{1}{\ell} + 2 \eta_C
+ \le \frac{1}{H V(y)} \Bigl(1 + \log \frac{H}{\ell_0}\Bigr) + 2 \eta_C.
+\]
+We have $H V(y) \ge \Lambda - V(y)$ and $\ell_0 \ge 1/(2 V(y)) - 1$, and $V(y) \to 0$.
+Hence $1/(H V(y)) = (1 + o(1))/\Lambda$ and $H/\ell_0 \le (2 + o(1))\, \Lambda$. The
+terms $1/H$, $2 \eta_C$ and $2H/Y$ are $o(1/\Lambda)$, because $V(y) \to 0$,
+$\Lambda \le r \le u^{C}$ and $r \to \infty$. This proves the inequality. For the last equality, note that
+$r = (1 + o(1))\, u^{C}/201$, so that $\log r = (C + o(1)) \log u$,
+$\Lambda = (1 + o(1))\, u^{C}/(13266\, C \log u)$ and
+$1 + \log(2\Lambda) = (C + o(1)) \log u$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~C~(a)]
+Since $\sqrt{13266} < 115.2$, Proposition~\ref{prop:blockC} gives the second assertion
+of (a), for all $j \ge j_0(C)$. Put $\beta(t) = 115.9\, C \log t/t^{C/2}$. We may assume
+that $\beta$ is decreasing on $[u_{j_0} - 1, \infty)$. Let $X$ be large and let $j$ be
+the integer with $2^j \le X < 2^{j+1}$. We assume $j \ge 2 j_0$. We split
+\[
+E_R(X) = \sum_{4 \le i < j}\ \sum_{m \in I_i} \sigma_R(m) + \sum_{2^j \le m < X} \sigma_R(m).
+\]
+The blocks with $i < j/2$ contribute at most $2^{j/2 + 1}$ in absolute value. For
+$j/2 \le i < j$ the block $I_i$ contributes at most
+$2^i \beta(u_i) \le 2^i \beta(u_j - \log 2)$, because $u_i \ge u_j - \log 2$. The last
+sum is at most $(X - 2^j + 1)\, \beta(u_j)$ if $X - 2^j \ge 2^j/u_j^{C}$, and at most
+$2^j/u_j^{C} + 1$ otherwise. Hence
+\[
+|E_R(X)| \le \beta(u_j - \log 2)\, X + 3 \sqrt{X} + \frac{X}{u_j^{C}}.
+\]
+Since $u_j \le \log\log X < u_{j+1}$, the right-hand side is
+$(1 + o(1))\, \beta(\log\log X)\, X$. This is at most
+$116\, C\, X \log\log\log X/(\log\log X)^{C/2}$ for large $X$.
+\end{proof}
+
+\subsection{The error budget}
+
+Table~\ref{tab:budgetC} lists the terms in the proof of
+Proposition~\ref{prop:blockC}, with the sieve level $D = (\lfloor y \rfloor + 1)^{s}$, $s = 200 r$.
+
+\begin{table}[ht]
+\caption{Error budget for Theorem~C, with $s = 200 r$}\label{tab:budgetC}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Term & Source & Size & Constraint \\
+\midrule
+lags $\ell V(y) \le \frac12$, and $\ell = 0$ & trivial bound & $1/\Lambda + 1/H$ & none \\
+lags $\ell V(y) > \frac12$ & $\PP(S_w = 0)$, Lemma~\ref{lem:var}
+ & $\log(2\Lambda)/\Lambda$ & $\ell \ge L_0$ \\
+half-sieve error & Proposition~\ref{prop:half}, level $y$ & $3 w^{-1/2}$
+ & $8.04\, \Lambda u \le \frac12 \log w$ \\
+Bonferroni tail & Lemma~\ref{lem:binom}~(a) & $2 C_0 \cdot 0.495^{\,r+1}$
+ & $r \ge 66 \Lambda \log r$ \\
+sieve, main terms & Lemmas \ref{lem:S}, \ref{lem:binom}~(b)
+ & $2 C_0\, e^{-187 r}$ & $s \ge 200\, r$ \\
+sieve, remainders & Lemma~\ref{lem:S} & $x^{-1/400}$ & $200 r \le \frac{200}{201} u^{C}$ \\
+shifts and block ends & Corollary~\ref{cor:vdc} & $2H/Y + H/|J|$ & none \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The binding constraint is the sixth row. The sieve of dimension $k$ has level
+$y^{O(k)}$, and this level must stay below $x^{1 - \delta}$. So tuples of size
+$k \le u^{C}/201$ are available, which is the analogue of the range
+$k \le u^{A}$ in $\HL{A}$. The decay in $s$ of the fifth row is never the bottleneck.
+Three comparisons, all with the same accounting:
+\begin{itemize}
+\item With the bound $\E (-1)^{S_y} \ll \lambda^{-1/2}$ in place of
+Proposition~\ref{prop:half}, the rate is $u^{-C/4}$ up to powers of $\log u$, and part (b)
+would need $C > 4$.
+\item With Brun's pure sieve (Lemma~\ref{lem:brun}) in place of Lemma~\ref{lem:S}, the
+level is $y^{O(k \log\log y)}$, so that $r \approx u^{C-1}$ and the threshold is
+$C > 3$. This is Theorem~C$'$. With both replacements the threshold would be $C > 5$.
+\item With the bound of Remark~\ref{rem:crude} in place of
+Theorem~\ref{thm:kuperberg}, the fourth and fifth rows would require
+$r \gg \Lambda u$ and $s > 12\, r + 4 \Lambda u$. This forces
+$\Lambda \ll u^{C-1}$ and the threshold $C > 3$.
+\end{itemize}
+
+\subsection{Proof of Theorem~C~(b)}
+
+Let $\ell(t) = \log\log t$ and
+\[
+G(t) = \frac{1}{t\, \ell(t)^{C}} \qquad (t \ge 16).
+\]
+We have $\ell(16) > 1$. A direct computation shows that $G > 0$, $G' < 0$, $G'' > 0$,
+that $G''$ is decreasing, and that
+\begin{equation}\label{eq:G}
+|G'(t)| \le \frac{1 + C}{t^2\, \ell(t)^{C}}, \qquad
+G''(t) \le \frac{C^2 + 5C + 2}{t^3\, \ell(t)^{C}} \qquad (t \ge 16).
+\end{equation}
+
+\begin{lemma}[Density]\label{lem:density}
+Let $C > 1$. There is a constant $A_C$ such that
+\[
+\#(R \cap I_j) \le A_C\, \frac{2^j u_j^{C}}{j} \quad (j \ge 4)
+\qquad\text{and}\qquad
+N_R(m) \le A_C\, \frac{m\, (\log\log m)^{C}}{\log m} \quad (m \ge 16).
+\]
+Moreover $\#(R \cap I_j) \ge 2^j u_j^{C}/(4j)$ for all sufficiently large $j$.
+\end{lemma}
+
+\begin{proof}
+Let $j$ be large, so that $y = y_j \ge 300$. We apply Lemma~\ref{lem:brun} with
+$k = r = 1$, $\cH = \{0\}$ and $J = I_j$. Here
+$t + 1 \le e^2 (u_j + 1) + 2 \le 8 u_j$ and $\log y = j \log 2/u_j^{C}$. Since $C > 1$,
+we get $(t + 1) \log y \le \tfrac12\, j \log 2$ for large $j$, that is,
+$y^{t+1} \le 2^{j/2}$. By Mertens' theorem $V(y) \le 1/\log y$ for large $y$. Hence
+\[
+\#(R \cap I_j) = \Psi(I_j, \{0\}, y) \le (1 + e^{-3})\, \frac{2^j u_j^{C}}{j \log 2} + 2^{j/2}
+ \le \frac{2 \cdot 2^j u_j^{C}}{j}.
+\]
+In the other direction, $V(y) \ge 1/(2 \log y)$ by Lemma~\ref{lem:mertens}~(a), so that
+$\#(R \cap I_j) \ge (1 - e^{-3})\, 2^j u_j^{C}/(2 j \log 2) - 2^{j/2} \ge 2^j u_j^{C}/(4j)$
+for large $j$. For the remaining $j$ we use the trivial upper bound $2^j$. For the second assertion let
+$m \in I_j$. Then
+$N_R(m) \le A_C\, u_j^{C} \sum_{4 \le i \le j} 2^i/i \le 4 A_C\, u_j^{C}\, 2^j/j$, and
+$2^j \le m$, $u_j \le \log\log m$, $j \ge \log m/(2 \log 2)$. We rename the constant.
+\end{proof}
+
+For $C \le 1$ the same bounds follow from Lemma~\ref{lem:S} with $k = 1$. We do not need
+this.
+
+\begin{proposition}[Criterion for the normalised series]\label{prop:critC}
+Let $C > 1$. Let $\varphi \colon \N \to [0, \infty)$ be non-increasing with
+\eqref{eq:phi-sum}, and suppose that $|E_R(x)| \le x\, \varphi(x)$ for all sufficiently
+large integers $x$. Then the two series of Theorem~C~(b) converge.
+\end{proposition}
+
+\begin{proof}
+The series $\sum_{m \ge 16} \sigma_R(m)/(m \log m)$ converges by Lemma~\ref{lem:abel}, as
+in the proof of Proposition~\ref{prop:criterion}~(b).
+
+For the second series put $\Delta(m) = G(m) - G(m+1)$ and
+$W(m) = N_R(m)\, \Delta(m)$ for $m \ge 16$. Since $|G'|$ and $G''$ are decreasing,
+$0 < \Delta(m) \le |G'(m)|$ and $0 \le \Delta(m-1) - \Delta(m) \le G''(m-1)$. Since
+\[
+W(m) - W(m-1) = \ind_{R}(m)\, \Delta(m)
+ - N_R(m-1)\, \bigl( \Delta(m-1) - \Delta(m) \bigr),
+\]
+Lemma~\ref{lem:density} and \eqref{eq:G} give, for $m \ge 17$,
+\[
+m\, \varphi(m)\, |W(m) - W(m-1)|
+ \ll_C \frac{\ind_{R}(m)\, \varphi(m)}{m\, \ell(m)^{C}} + \frac{\varphi(m)}{m \log m}.
+\]
+The last term is summable by \eqref{eq:phi-sum}. For the first, let $j \ge 5$. Since
+$\varphi$ is non-increasing and $\ell(m) \ge u_j$ on $I_j$, Lemma~\ref{lem:density}
+gives
+\[
+\sum_{m \in R \cap I_j} \frac{\varphi(m)}{m\, \ell(m)^{C}}
+ \le \frac{\varphi(2^j)}{2^j u_j^{C}}\, \#(R \cap I_j) \le \frac{A_C\, \varphi(2^j)}{j}
+ \le 2 A_C \log 2 \sum_{m \in I_{j-1}} \frac{\varphi(m)}{m \log m}.
+\]
+So condition (ii) of Lemma~\ref{lem:abel} holds. Condition (i) holds because
+$(M+1)\, \varphi(M+1)\, W(M) \ll_C \varphi(16)/\log M$. Hence
+$\sum_{m \ge 16} \sigma_R(m)\, W(m)$ converges. The terms with $m < q_1$ vanish. By
+\eqref{eq:blockG}, the partial sums of this series up to $q_{N+1} - 1$ are
+$\sum_{n \le N} (-1)^n n\, (G(q_n) - G(q_{n+1}))$. Finally $G$ decreases to $0$, and
+$n\, G(q_n) = N_R(q_n)\, G(q_n) \le A_C/\log q_n \to 0$. So
+Proposition~\ref{prop:gap} shows that $\sum_n (-1)^n n\, G(q_n)$ converges.
+\end{proof}
+
+\begin{proposition}[The terms are not monotone]\label{prop:nonmono}
+Let $C > 1$. Then $q_{n+1} = q_n + 2$ for infinitely many $n$. For all sufficiently
+large $n$ with this property,
+\[
+\frac{n+1}{q_{n+1}} > \frac{n}{q_n} \qquad\text{and}\qquad
+(n+1)\, G(q_{n+1}) > n\, G(q_n).
+\]
+\end{proposition}
+
+\begin{proof}
+Let $j$ be large and $y = y_j \ge 300$. We apply Lemma~\ref{lem:brun} with $k = r = 2$,
+$\cH = \{0, 2\}$, and $J$ the set of integers $n$ with $2^j \le n < 2^{j+1} - 2$. As in
+the proof of Lemma~\ref{lem:density}, $(2y)^{t+1} \le 2^{j/2}$ for large $j$. We have
+$\nu_{\cH}(2) = 1$ and $\nu_{\cH}(p) = 2 < p$ for $p \ge 3$. By
+Lemma~\ref{lem:dimension}~(a) and Lemma~\ref{lem:mertens}~(a),
+$V_{\cH}(y) \ge (32 \sqrt{e}\, \log y)^{-2}$, and $\log y \le j$. Hence
+\[
+\Psi(J, \cH, y) \ge (1 - e^{-6})\, (2^j - 2)\, V_{\cH}(y) - 2^{j/2} > 0.
+\]
+Let $n$ be counted by $\Psi(J, \cH, y)$. Then $n$ and $n + 2$ belong to $R \cap I_j$,
+and $n + 1$ is even, so it does not belong to $R$. So $n$ and $n + 2$ are consecutive
+elements of $R$.
+
+Let now $q_{n+1} = q_n + 2$. The first inequality is equivalent to $q_n > 2n$. The
+second is equivalent to $n\, (G(q_n) - G(q_n + 2)) < G(q_n + 2)$. By \eqref{eq:G},
+$G(q) - G(q + 2) \le 2 |G'(q)| \le 2 (1 + C)\, G(q)/q$, and $G(q) \le 2\, G(q + 2)$ for
+large $q$. So the second inequality holds if $q_n > 4 (1 + C)\, n$. By
+Lemma~\ref{lem:density}, $n/q_n = N_R(q_n)/q_n \to 0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~C~(b)]
+Let $C > 2$. As in the proof of Theorem~B, part (a) gives a non-increasing function
+$\varphi$ with $|E_R(x)| \le x\, \varphi(x)$ for all $x \ge 16$ and
+\[
+\varphi(m) = 116\, C\, \frac{\log\log\log m}{(\log\log m)^{C/2}}
+\]
+for all large $m$. It satisfies
+\eqref{eq:phi-sum} because $C/2 > 1$. Proposition~\ref{prop:critC} gives the convergence
+of the two series, and Proposition~\ref{prop:nonmono} shows that the terms of the second
+series increase infinitely often.
+\end{proof}
+
+\subsection{Proof of Theorem~\texorpdfstring{C$'$}{C'}}
+
+\begin{proof}[Proof of Theorem~C$'$]
+Let $C > 1$. We keep \eqref{eq:paramC1} and replace \eqref{eq:paramC2} by
+\[
+r = 2 \Bigl\lfloor \frac{u^{C-1}}{16} \Bigr\rfloor, \qquad
+t = \lceil e^2 r\, (\log\log y + 1) \rceil, \qquad
+\Lambda = \frac{r}{66 \log r}, \qquad
+H = \Bigl\lfloor \frac{\Lambda}{V(y)} \Bigr\rfloor.
+\]
+Properties (P1) and (P4) hold as before, and $H \le 2 \Lambda \log y \le \log x$. In the
+proof of Proposition~\ref{prop:corrC} we use Lemma~\ref{lem:brun} in place of
+Lemma~\ref{lem:S}. Instead of \eqref{eq:transferC} we get, for $1 \le k \le r$,
+\[
+\Bigl| \frac1Y \sum_{n \in J} \binom{S_\ell(n)}{k} - \E \binom{S_y}{k} \Bigr|
+ \le e^{-3r}\, \E \binom{S_y}{k} + \binom{\ell}{k} \frac{(r y)^{t+1}}{Y}.
+\]
+The first and second terms in the proof are bounded as before, since
+$\Lambda u \le r u \le u^{C}$. The third term is now at most
+$2 C_0\, e^{-3r + 0.19 r}$. The fourth term is at most $(r y)^{t+1} (4 \ell)^{r}/Y$. Here
+$\log\log y \le u$, so that
+\[
+t + 1 \le \frac{e^2}{8}\, u^{C-1} (u + 1) + 2 \le 0.93\, u^{C}
+\qquad\text{and}\qquad
+\log(r y) = (1 + o(1))\, \frac{\log x}{u^{C}}.
+\]
+Thus $(r y)^{t+1} \le x^{0.94}$ for large $j$. Since $(4 \ell)^{r} = x^{o(1)}$ and
+$Y \ge x/(2 u^{C})$, the fourth term is at most $x^{-0.05}$. So
+Proposition~\ref{prop:corrC} holds with
+$\eta_C' = 3 w^{-1/2} + 3 C_0\, e^{-0.7 r} + x^{-0.05}$ in place of $\eta_C$. The proof of
+Proposition~\ref{prop:blockC} applies without change. Now
+$r = (1 + o(1))\, u^{C-1}/8$ and
+$\Lambda = (1 + o(1))\, u^{C-1}/(528\, (C - 1) \log u)$. Therefore, uniformly for
+intervals $J \subset I_j$ with at least $2^j/u_j^{C}$ integers,
+\[
+\Bigl| \frac{1}{|J|} \sum_{m \in J} \sigma_R(m) \Bigr|
+ \le \bigl( \sqrt{528} + o(1) \bigr)\, \frac{(C - 1) \log u_j}{u_j^{(C-1)/2}}.
+\]
+The summation over blocks in the proof of Theorem~C~(a) gives
+\[
+E_R(x) \ll_C x\, \frac{\log\log\log x}{(\log\log x)^{(C-1)/2}}.
+\]
+Let $C > 3$, and let $B_C$ be the implied constant. As in the proof of Theorem~B we
+choose $m_1$ large and put $\varphi(m) = 1$ for $m < m_1$ and
+\[
+\varphi(m) = \min\Bigl\{ 1,\ B_C\, \frac{\log\log\log m}{(\log\log m)^{(C-1)/2}} \Bigr\}
+\qquad (m \ge m_1).
+\]
+Then $\varphi$ is non-increasing, $|E_R(x)| \le x\, \varphi(x)$ for all $x \ge 16$, and
+\eqref{eq:phi-sum} holds because $(C-1)/2 > 1$. Propositions \ref{prop:critC} and
+\ref{prop:nonmono}, which rest only on Lemma~\ref{lem:brun}, complete the proof.
+\end{proof}
+
+\subsection{The unnormalised series}\label{sec:literal}
+
+The following criterion makes Remark~\ref{rem:literal} precise.
+
+\begin{proposition}\label{prop:literal}
+Let $C > 1$. Let $\varphi \colon \N \to [0, \infty)$ be non-increasing with
+\begin{equation}\label{eq:phi-sum-C}
+\sum_{m \ge 16} \frac{\varphi(m)\, (\log\log m)^{C}}{m \log m} < \infty,
+\end{equation}
+and suppose that $|E_R(x)| \le x\, \varphi(x)$ for all sufficiently large integers $x$.
+Then $\sum_{n} (-1)^n n/q_n$ converges.
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:density}, $n/q_n \to 0$. By Proposition~\ref{prop:gap} and
+\eqref{eq:block} it suffices to show that $\sum_{m \ge 16} \sigma_R(m)\, W(m)$ converges,
+where $W(m) = N_R(m)/(m(m+1))$. As in the proof of
+Proposition~\ref{prop:criterion}~(a),
+\[
+m\, \varphi(m)\, |W(m) - W(m-1)| \le \frac{\varphi(m)\, \ind_{R}(m)}{m}
+ + \frac{2\, N_R(m-1)\, \varphi(m)}{(m-1)\, m}.
+\]
+By Lemma~\ref{lem:density}, the second term is
+$\ll_C \varphi(m)\, \ell(m)^{C}/(m \log m)$, and the sum of the first term over
+$m \in I_j$ is at most $A_C\, \varphi(2^j)\, u_j^{C}/j$, which is
+$\ll_C \sum_{m \in I_{j-1}} \varphi(m)\, \ell(m)^{C}/(m \log m)$. So condition (ii) of
+Lemma~\ref{lem:abel} holds. Condition (i) holds because $N_R(M)/M \to 0$.
+\end{proof}
+
+With $\varphi(x) = 116\, C \log\log\log x/(\log\log x)^{C/2}$ from Theorem~C~(a),
+condition \eqref{eq:phi-sum-C} would require $\int^{\infty} t^{C/2} \log t\, dt < \infty$,
+but this integral diverges for every $C > 0$. It would suffice to have the bound
+$E_R(x) \ll x/(\log\log x)^{C + 1 + \delta}$. In the framework of this paper, such a bound needs tuples of size
+$r \gg \Lambda$ with a window $\Lambda \gg u^{2C + 2 + 2\delta}$. The sieve
+only gives tuples of size up to $u^{C}/200$. The gap between $u^{2C+2}$ and $u^{C}$ is
+present for every $C$, so that the convergence of $\sum_n (-1)^n n/q_n$ is out of reach
+of this method.
+
+\section{Concluding remarks and referee checklist}\label{sec:final}
+
+\subsection{Limits of the method}\label{sec:limits}
+
+The statements of this subsection are remarks about the method. They are not theorems,
+except for Remark~\ref{rem:macro}.
+
+\subsubsection*{The diagonal term}
+In Corollary~\ref{cor:vdc} the term $c(0)/H$ is present whatever is known about the
+correlations. Together with the lags $\ell \le \tfrac12 \log x$, at which the parity of
+the number of primes in $(n, n + \ell]$ is biased, it contributes $1/\Lambda$. So the
+method gives at best $E(x) \ll x\, \Lambda^{-1/2}$. This is the true size of the means
+over single windows. For a Poisson process of intensity $1$, the mean of the parity
+signal over a window of length $\Lambda$ has mean square
+$1/\Lambda - (1 - e^{-2\Lambda})/(2\Lambda^2)$. For the primes near $10^{14}$, the root
+mean square of the mean of $\sigma$ over windows of length $\Lambda \log x$ lies between
+$0.87\, \Lambda^{-1/2}$ and $0.93\, \Lambda^{-1/2}$ for $\Lambda = 4, 16, 64, 256$; see
+Section~\ref{sec:numerics}. A bound for $E(x)$ that is better than
+$x\, \Lambda^{-1/2}$ must therefore use cancellation between different windows. This
+means correlations of $\sigma$ at lags beyond $\Lambda \log x$, which is the same
+problem with a larger $\Lambda$.
+
+\subsubsection*{The size of the tuples}
+The Bonferroni tail $2^{r+1}\, \E \binom{S_z}{r+1}$ is small only if $r \ge c\, \Lambda$
+for some constant $c > 0$. Indeed the terms $2^k\, \E \binom{S_z}{k}$ of the
+inclusion--exclusion series have size about $(2\lambda)^k/k!$, and they increase up to
+$k \approx 2\lambda$. With $r \ge c\, \Lambda$ the rate $\Lambda^{-1/2}$ is at best
+$r^{-1/2}$. Under $\HL{A}$ this is $(\log\log x)^{-A/2}$, and the criterion of
+Proposition~\ref{prop:criterion} needs $A > 2$. For the rough integers the size of the
+tuples is limited by the level of the sieve, and the same accounting gives $C > 2$. So
+Theorems B and C reach the natural limits of the method, up to the factor
+$\log\log\log x$.
+
+\subsubsection*{The triple logarithm}
+The bounds of Theorems B and C contain the factor $\log u = \log\log\log x$. It is
+the product of two factors of size $(\log u)^{1/2}$. The first comes from Chebyshev's
+inequality in Lemma~\ref{lem:var}. If $\PP(S_w = 0) \ll e^{-c\lambda}$, as
+Remark~\ref{rem:half} suggests, then the second rows of Tables \ref{tab:budgetB} and
+\ref{tab:budgetC} are $O(1/\Lambda)$. The second comes from the relation
+$r = 66 \Lambda \log r$, that is, from the factor $m_k \le 6 \log k$ in
+Theorem~\ref{thm:kuperberg}. Kuperberg writes that her bound ``is likely much weaker
+than the truth'' \cite[Section~1]{Kuperberg}. A bound $T_k(h) \le c^k h^k$ in the range
+$k \le (\log h)^{A}$ would give $r \asymp \Lambda$. Neither improvement changes the
+thresholds.
+
+\begin{remark}[Macroscopic information does not suffice]\label{rem:macro}
+No estimate for $\pi(x)$ alone can answer Question~\ref{q:erdos}. Let $\cP'$ be the set
+obtained from $\cP$ by moving each prime of even index next to its predecessor:
+$\cP' = \{ p_{2i-1},\, p_{2i-1} + 1 : i \ge 1 \}$. Let $\pi'$ be its counting function and
+$p_n'$ its $n$th element. Then $|\pi'(x) - \pi(x)| \le 1$ for all $x$. But $\pi'(m)$ is
+odd only for $m = p_{2i-1}$, so that $\sum_{2 \le m < x} (-1)^{\pi'(m)} = x + O(x/\log x)$.
+Moreover, for $i \ge 3$,
+\[
+-\frac{2i-1}{p_{2i-1}'} + \frac{2i}{p_{2i}'} = \frac{p_{2i-1} - (2i-1)}{p_{2i-1}\, (p_{2i-1} + 1)}
+ \ge \frac{1}{2\, (p_{2i-1} + 1)},
+\]
+because $p_n \ge 2n$ for $n \ge 5$. Since $\sum_i 1/p_{2i-1}$ diverges, the partial sums
+of $\sum_n (-1)^n n/p_n'$ are unbounded. So the answer depends on the positions of the primes
+at the scale of the gaps. This is the information that the prime tuples conjecture
+provides for the primes, and that the sieve provides for the rough integers.
+\end{remark}
+
+\subsubsection*{Open questions}
+\begin{enumerate}
+\item[(1)] Does $\sum_n (-1)^n n/q_n$ converge for the sequence of
+Definition~\ref{def:R}, for some $C > 0$? By Proposition~\ref{prop:literal} it would
+suffice to prove $E_R(x) \ll x/(\log\log x)^{C + 1 + \delta}$.
+\item[(2)] Is $\HL{2}$ sufficient for Question~\ref{q:erdos}? The two improvements
+described above would give $E(x) \ll x/\log\log x$ under $\HL{2}$. This is not enough
+for Proposition~\ref{prop:criterion}.
+\item[(3)] Prove $\PP(S_w = 0) \ll e^{-c\lambda}$ in the model, uniformly for
+$\lambda \le (\log\log x)^{O(1)}$.
+\item[(4)] Prove any unconditional bound $E(x) = o(x)$. The best known bound is
+$|E(x)| \le (\tfrac{31}{32} + o(1))\, x$.
+\end{enumerate}
+
+\subsection{Numerical checks}\label{sec:numerics}
+
+The file \lean{test\_erdos15.py} that accompanies this paper contains thirteen groups of
+checks. With the default bound $10^8$ for the primes, all its assertions pass. We
+summarise the output of this run. At $x = 10^8$ we have $\log\log x = 2.9$.
+The rates of Theorems B and C cannot be observed at such heights. The computations test
+the identities, the model, and the explicit constants on finite ranges. They do not
+test the theorems.
+
+\subsubsection*{Identities (checks 1, 2, 4, 5, 13)}
+The pairing identity \eqref{eq:pairing} and the block identity \eqref{eq:block} hold in
+exact rational arithmetic for $N \le 400$ for the primes, and for $N \le 300$ for the
+rough integers with $C = 1$ and $C = 2$. In floating point arithmetic the defect of
+\eqref{eq:pairing} for the primes is at most $3.8 \cdot 10^{-14}$ for all
+$N \le 5\,761\,453$. The
+inputs of the Lean proof of Proposition~\ref{prop:criterion}~(a) hold on the whole
+range; for example the maximum of $n \log p_n/p_n$ is $1.25506$, at $p_n = 113$. The
+difference between the smoothed partial sum of the series of Question~\ref{q:erdos} and
+one half of the partial sum of \eqref{eq:said} is $0.051436$ at $N = 78\,497$ and
+$0.051423$ at $N = 664\,578$.
+
+\subsubsection*{Partial sums (checks 3, 12)}
+Let $S_N = \sum_{n \le N} (-1)^n n/p_n$. The smoothed sums $(S_N + S_{N+1})/2$ are
+$-0.05217006$ at $p_N \approx 10^7$ and $-0.05215119$ at $p_N \approx 10^8$. This agrees
+with the value $-0.052161$ reported in \cite[Section~1]{Tao}. We find
+$E(x) = -15957$ at the largest prime $x$ below $10^8$, and $|E(x)|/x \le 0.0345$ for
+$10^4 \le x \le 10^8$. The
+contributions of the dyadic blocks $[2^j, 2^{j+1})$, $10 \le j < 26$, to the series
+\eqref{eq:said} have absolute values that sum to $2.234 \cdot 10^{-2}$, and their sum
+has absolute value $1.247 \cdot 10^{-2}$.
+
+\subsubsection*{Short windows (check 6)}
+Let $c_\lambda$ be the mean of $(-1)^{\pi(n + \lambda \log x) - \pi(n)}$ over
+$4 \cdot 10^6$ consecutive starting points $n$ near $x = 10^{14}$. We find
+$c_\lambda = 0.3164$, $0.0922$, $0.0078$, $-0.0025$ for $\lambda = 0.5, 1, 2, 4$. The
+sampling noise is about $0.0028$. The root mean square of the
+mean of $\sigma$ over windows of length $\Lambda \log x$ is $0.4381$, $0.2286$,
+$0.1159$, $0.0564$ for $\Lambda = 4, 16, 64, 256$.
+
+\subsubsection*{The half-sifted identity (checks 9, 10)}
+Table~\ref{tab:model} compares the two sides of \eqref{eq:half} in a simulation of the
+model with $z = 10^6$, for which $w = 971$, $1 - 2\theta = 2.192 \cdot 10^{-4}$ and
+$1/w = 1.030 \cdot 10^{-3}$. The window length $L$ is the integer nearest to
+$\lambda/V(z)$, so that $\mu_z$ differs slightly from the nominal value $\lambda$. The
+classes $a_p$ with $p \le L$ are simulated. The primes $p > L$ act on the law of $S_p$
+exactly, by Lemma~\ref{lem:cond}. So both columns come from the same simulated classes.
+The last column illustrates Lemma~\ref{lem:w}~(b). The conditional identity of
+Lemma~\ref{lem:cond} was also verified in exact rational arithmetic, by complete
+enumeration, in a small model: the window $\{1, \dots, 7\}$, the primes $2, 3, 5$ up to
+$w = 5$, and the primes $7, 11, 13, 17$ above $w$. In this model the elements of the
+window are distinct modulo each prime $p > w$, which is what the proof of the lemma
+uses. The bound of Lemma~\ref{lem:Phi} holds for $s \le 12$ at $z = 10^6$, with the
+left-hand side at most $0.016$ times the right-hand side.
+
+\begin{table}[ht]
+\caption{The identity \eqref{eq:half} in the model with $z = 10^6$}\label{tab:model}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+$\lambda$ & $\E (-1)^{S_z}$ & $\PP(S_w = 0)$ & $\mu_w$ \\
+\midrule
+$0.5$ & $3.076 \cdot 10^{-1}$ & $3.076 \cdot 10^{-1}$ & $0.972$ \\
+$1$ & $7.705 \cdot 10^{-2}$ & $7.704 \cdot 10^{-2}$ & $2.027$ \\
+$2$ & $5.011 \cdot 10^{-3}$ & $5.018 \cdot 10^{-3}$ & $3.984$ \\
+$3$ & $2.503 \cdot 10^{-4}$ & $2.518 \cdot 10^{-4}$ & $6.017$ \\
+$4$ & $1.338 \cdot 10^{-5}$ & $1.356 \cdot 10^{-5}$ & $7.976$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The same comparison can be made for the integers, on a separate sample. For $n$ near
+$10^{14}$ we have $w = 8521$. The mean of $(-1)^{\pi(n + \lambda \log x) - \pi(n)}$, and the proportion of
+$n$ such that $(n, n + \lambda \log x]$ contains no integer free of prime factors up to
+$w$, are $0.31635$ and $0.31817$ for $\lambda = 0.5$, $0.09215$ and $0.09309$ for
+$\lambda = 1$, and $0.00729$ and $0.00708$ for $\lambda = 2$.
+
+\subsubsection*{Explicit constants (checks 10, 13)}
+The file checks Lemma~\ref{lem:mertens}~(a) in the form
+$\prod_{p < L} (1 - 1/p) \ge 1/(2 \log L)$ for all integers
+$300 \le L \le 8 \cdot 10^6$, and Lemma~\ref{lem:mertens}~(b) for $7 \le k \le 200$. A
+separate computation, which is not part of the file, gives $V(L) \log L \ge 0.554$ for
+$300 \le L \le 2 \cdot 10^6$. The inequality of Lemma~\ref{lem:mertens}~(c) holds for all
+primes $a \le b \le 8 \cdot 10^6$, with equality only at $a = b = 2$. The pair bound \eqref{eq:pairs} holds for all
+$2 \le L \le 20000$. At $L = 20000$ its left-hand side is $399773628.1$, and
+$L^2 - L \log L + (1 - \gamma - \log 2\pi) L = 399773628.4$.
+
+\subsubsection*{Rough integers (check 13)}
+For $C = 1$ there are $1\,021\,251$ elements of $R$ in $[16, 10^7)$, and
+$15.2 \le y_j \le 316.6$ on this range. The proportion of $n$ with
+$g_n < q_n/n$, at which $n/q_n$ increases, is $0.559$. The smoothed partial sums of
+$\sum_n (-1)^n n/(q_n \log\log q_n)$ are $-0.009783$, $-0.009618$, $-0.009558$ at
+$q_n \approx 10^5, 10^6, 10^7$, and those of $\sum_n (-1)^n n/q_n$ are $-0.004465$,
+$-0.004064$, $-0.003905$. The main term $Y\, V_{\cH}(y)$ of Lemmas \ref{lem:S} and \ref{lem:brun} is already
+visible at this height: in $[2^{22}, 2^{23})$, with $y = 269.6$, the ratios
+$\Psi(J, \cH, y)/(Y\, V_{\cH}(y))$ are $1.0088$, $1.0178$, $1.0294$, $1.0298$ for
+$\cH = \{0\}$, $\{0, 2\}$, $\{0, 2, 6\}$, $\{0, 4, 6\}$. Here $\log x/\log y = 2.72$, so
+the two lemmas do not apply, and the deviations from $1$ agree with the factors
+$1.0100$, $1.0200$, $1.0302$ predicted by Buchstab's function. For $C = 2$ we have
+$6.3 \le y_j < 10$ for $6 \le j \le 23$. Then $R \cap I_j$ consists of the integers
+prime to $30$ or to $210$, and $\sigma_R$ is periodic on $I_j$ with mean $\pm 1/15$ over
+a period. The observed means over the blocks with $j \ge 13$ lie between $-0.06689$ and
+$-0.06653$. So for $C \ge 2$ these heights lie outside
+the asymptotic regime, and the computation says nothing about Theorem~C there.
+
+\subsubsection*{Models (check 11)}
+For the set $\cP'$ of Remark~\ref{rem:macro}, the mean of the parity signal up to $10^8$
+is $0.942$.
+
+\subsection{Checklist for the referee}\label{sec:checklist}
+
+The following points are the interfaces between this paper and the literature, and the
+internal steps that deserve the closest reading. None of them has been checked by a
+human expert at the time of writing; see Section~\ref{sec:status}.
+
+\subsubsection*{External results}
+\begin{enumerate}
+\item[(E1)] \emph{Kuperberg's theorem} \cite[Theorem~1.2]{Kuperberg}. We use
+Theorem~\ref{thm:kuperberg}. To verify: the implied constant in the first inequality of
+\cite[(5)]{Kuperberg} is absolute, uniformly in $k$ and $h$; the sum $T_k(h)$ runs over
+ordered $k$-tuples of distinct integers in $[1, h]$. We do not use the second
+inequality of \cite[(5)]{Kuperberg}, namely $\ll h^k (3 \log k)^k$. By Mertens' theorem
+$\prod_{p \le k^3} (1 - 1/p)^{-1} \sim 3 e^{\gamma} \log k$, so this inequality needs a
+constant larger than $3$ or a factor $c^k$. If the constant in the first inequality had
+the form $c^k$, then $m_k$ would be replaced by $c\, m_k$ in Lemma~\ref{lem:binom}. This
+would change the constants $66$, $8.2$ and $116$, and no exponent.
+\item[(E2)] \emph{The constants of Rosser and Schoenfeld} \cite{RS}. We use
+\eqref{eq:RS}, the bound $\sum_{p \le t} 1/p < \log\log t + 0.2615 + 1/\log^2 t$, and
+$\sum_{p \le t} \log p < 1.01624\, t$. We cite them as Theorems 7, 8, 5 and 9 of
+\cite{RS}. The theorem numbers and the ranges of validity were quoted from memory and
+must be compared with \cite{RS}. Lemma~\ref{lem:mertens} was verified numerically on
+the ranges given in Section~\ref{sec:numerics}. These bounds affect the numerical
+constants $300$, $6$, $2$, $32 \sqrt{e}$, $66$, $200$, $8.2$ and $116$. They do not affect any
+exponent.
+\item[(E3)] \emph{The pair bound} \eqref{eq:pairs}. We use that the left-hand side is
+$L^2 - L \log L + O(L)$ \cite{Montgomery, Croft}. The constant $L_0$ is not computed.
+Numerically the bound holds for $2 \le L \le 20000$.
+\item[(E4)] \emph{The hypothesis.} Conjecture~1.3 of \cite{Kuperberg} is stated for
+admissible sets $\cH \subset [0, \log^2 x]$, for $k \le (\log\log x)^3$, with the main
+term $\fS(\cH) \int_2^x dt/\log^k t$ and the error term $C x^{1 - \eps}$. To verify:
+Hypothesis~\ref{hyp:HL} with $A = 3$ follows from it, as claimed in
+Lemma~\ref{lem:admissible}.
+\item[(E5)] \emph{References to \cite{Tao}.} The numbers of equations and statements
+refer to the published version. They differ from those of the arXiv version.
+\end{enumerate}
+
+\subsubsection*{Internal steps}
+\begin{enumerate}
+\item[(I1)] \emph{The half-sifted bound}, Lemmas \ref{lem:cond}--\ref{lem:var} and
+Proposition~\ref{prop:half}. This is the new ingredient. The points to check are the
+independence used in Lemma~\ref{lem:cond}, which needs $w \ge L$, the inequality
+$1 - 2\theta < 1/w$, and the use of \eqref{eq:pairs} at level $w$ in
+Lemma~\ref{lem:var}.
+\item[(I2)] \emph{The range of $L$ in Corollary~\ref{cor:half-primes}}. The bound for
+$\cE_1$ needs $L \le \log^2 x/(540 \log\log x)$. In the proof of Theorem~B we have
+$L \le (\log\log x)^{A} \log x$.
+\item[(I3)] \emph{The transfer}, Lemma~\ref{lem:transferB} and
+Proposition~\ref{prop:corrC}. Only upper bounds for the correlations are transferred,
+with $r$ even. In Proposition~\ref{prop:corrC} the relative errors of the sieve are
+summed against non-negative main terms.
+\item[(I4)] \emph{The Brun--Hooley sieve}, Lemma~\ref{lem:S}. The points to check are the
+inequality \eqref{eq:BH}, the level $2m + 5 \le s$, and the uniformity in $k$: the only
+input that depends on $k$ is Lemma~\ref{lem:dimension}~(b), which gives
+\eqref{eq:block-V}.
+\item[(I5)] \emph{Constants hidden in ``sufficiently large''.} The thresholds for $x$
+in Theorems B and C depend on $A$, $\eps$, $C_{\mathrm{HL}}$, respectively on $C$, and
+on the constants $L_0$, $C_0$, $x_0$. They are effective but not computed.
+\item[(I6)] \emph{The formalisation.} The Lean file covers Section~\ref{sec:red} for
+the primes, with the limits stated in Section~\ref{sec:lean}. It does not cover
+Sections \ref{sec:model}--\ref{sec:thmC}.
+\end{enumerate}
+
+\begin{thebibliography}{99}
+
+\bibitem{Alboiu}
+M. Alboiu, \emph{On the parity of the prime-counting function and related problems},
+Ramanujan J. \textbf{38} (2015), no.~1, 179--187.
+
+\bibitem{BFT}
+W. Banks, K. Ford, and T. Tao, \emph{Large prime gaps and probabilistic models},
+Invent. Math. \textbf{233} (2023), no.~3, 1471--1518.
+
+\bibitem{EP15}
+T. F. Bloom, \emph{Erd\H{o}s Problem \#15}, \url{https://www.erdosproblems.com/15}.
+
+\bibitem{ChungLi}
+P. N. Chung and S. Li, \emph{On the residue classes of $\pi(n)$ modulo $t$}, Integers
+\textbf{13} (2013), Paper No.~A79, 10~pp.
+
+\bibitem{Croft}
+M. J. Croft, \emph{Square-free numbers in arithmetic progressions}, Proc. London Math.
+Soc. (3) \textbf{30} (1975), 143--159.
+
+\bibitem{Erdos}
+P. Erd\H{o}s, \emph{Some of my new and almost new problems and results in combinatorial
+number theory}, Number theory (Eger, 1996), de Gruyter, Berlin, 1998, pp.~169--180.
+
+\bibitem{FC}
+Google DeepMind, \emph{Formal Conjectures}, a collection of formalised statements of
+conjectures in Lean~4, \url{https://github.com/google-deepmind/formal-conjectures}.
+
+\bibitem{FH}
+K. Ford and H. Halberstam, \emph{The Brun--Hooley sieve}, J. Number Theory \textbf{81}
+(2000), no.~2, 335--350.
+
+\bibitem{Gallagher}
+P. X. Gallagher, \emph{On the distribution of primes in short intervals}, Mathematika
+\textbf{23} (1976), no.~1, 4--9.
+
+\bibitem{Guy}
+R. K. Guy, \emph{Unsolved problems in number theory}, 2nd ed., Problem Books in
+Mathematics, Springer-Verlag, New York, 1994.
+
+\bibitem{HR}
+H. Halberstam and H.-E. Richert, \emph{Sieve methods}, London Mathematical Society
+Monographs, No.~4, Academic Press, London--New York, 1974.
+
+\bibitem{Hooley}
+C. Hooley, \emph{On an almost pure sieve}, Acta Arith. \textbf{66} (1994), no.~4,
+359--368.
+
+\bibitem{Kuperberg}
+V. Kuperberg, \emph{Sums of singular series with large sets and the tail of the
+distribution of primes}, Q. J. Math. \textbf{74} (2023), no.~4, 1457--1479;
+arXiv:2210.09775.
+
+\bibitem{Montgomery}
+H. L. Montgomery, \emph{Primes in arithmetic progressions}, Michigan Math. J.
+\textbf{17} (1970), 33--39.
+
+\bibitem{RS}
+J. B. Rosser and L. Schoenfeld, \emph{Approximate formulas for some functions of prime
+numbers}, Illinois J. Math. \textbf{6} (1962), 64--94.
+
+\bibitem{Tao}
+T. Tao, \emph{The convergence of an alternating series of Erd\H{o}s, assuming the
+Hardy--Littlewood prime tuples conjecture}, Commun. Am. Math. Soc. \textbf{4} (2024),
+80--96; arXiv:2308.07205. References are to the published version.
+
+\bibitem{Zhang}
+Y. Zhang, \emph{Bounded gaps between primes}, Ann. of Math. (2) \textbf{179} (2014),
+no.~3, 1121--1174.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,163 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+# formalization.yaml v0.4.
+version: "v0.4"
+
+project:
+  name: "Erdős Problem 15: reduction of the alternating prime series to the parity of the prime counting function"
+  description: >-
+    A Lean 4 proof of two conditional theorems about the series sum_{n >= 1} (-1)^n n / p_n, where
+    p_n is the n-th prime. Erdős Problem 15 asks whether this series converges. The problem is
+    open, and these theorems do not solve it. Let pi be the prime counting function and let E(x)
+    be the sum of (-1)^pi(m) over 2 <= m < x. First theorem: if |E(x)| <= x phi(x) for all large
+    x, where phi >= 0 is nonincreasing and the series sum phi(m) / (m log m) converges, then the
+    series of Erdős converges. Second theorem: the bound E(x) = O(x / (log log x)^(1 + delta)) for
+    some delta > 0 suffices. For delta = 0.1 the second theorem is the step from the bound (3.1)
+    to the convergence of the series in Tao's conditional proof. No bound of this kind is known.
+    The statements are Erdos15.erdos_15.variants.of_parity_bound and
+    Erdos15.erdos_15.variants.of_parity_bound_loglog, proposed as variants for
+    google-deepmind/formal-conjectures. The proof uses the identity (2.2) of Tao's paper,
+    summation by parts, Chebyshev's bound and Bertrand's postulate. It does not use the prime
+    number theorem.
+  authors:
+    - "Adam Haytoumi"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Adam Haytoumi"
+
+classification:
+  arxiv: [math.NT]
+  msc2020: ["11N05", "40A05"]
+
+sources:
+  - title: "The convergence of an alternating series of Erdős, assuming the Hardy–Littlewood prime tuples conjecture"
+    authors:
+      - "Terence Tao"
+    id: "arXiv:2308.07205"
+    type: paper
+    location: "Communications of the American Mathematical Society 4 (2024), 80–96, https://doi.org/10.1090/cams/29; preprint https://arxiv.org/abs/2308.07205"
+    relationship: formalizes
+    note: >-
+      Theorem 1.4 of the paper: under Conjecture 1.3, a quantitative Hardy–Littlewood prime tuples
+      conjecture, the series converges. Section 3 begins with the step formalized here: by
+      summation by parts, it suffices to prove the bound (3.1), sum_{n <= x} (-1)^pi(n) <<
+      x / (log log x)^1.1. The Lean theorem Erdos15.erdos_15.variants.of_parity_bound_loglog is
+      this step, for every exponent 1 + delta > 1. The Lean theorem
+      Erdos15.erdos_15.variants.of_parity_bound is a general form that the paper does not state.
+      The proof of (3.1) under Conjecture 1.3 is the main part of the paper. It is not formalized.
+      The Lean proof does not follow the route of the paper. fidelity.divergences lists the
+      differences. The numbers of statements and equations follow the published version.
+    author_endorsement: not-contacted
+  - title: "Erdős Problem #15"
+    authors:
+      - "Thomas F. Bloom"
+    type: other
+    location: "https://www.erdosproblems.com/15"
+    relationship: background
+    note: >-
+      Web page of the Erdős Problems database, read on 2026-12-15. It states the problem
+      ([Er97, p. 158], [Er97e, p. 535], [Er98]): does the series sum_{n >= 1} (-1)^n n / p_n
+      converge? It reports that Tao proved the convergence under a strong form of the
+      Hardy–Littlewood prime tuples conjecture.
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-conjectures/tree/e7cc25ef7907e85531f9d50f775cf9f341359c46"
+    relationship: other
+    note: >-
+      States Erdős Problem 15 as Erdos15.erdos_15 in FormalConjectures/ErdosProblems/15.lean, with
+      the category "research open" and without a proof. The conclusion of the two theorems of the
+      Challenge is the statement of Erdos15.erdos_15 at this commit. At this commit the repository
+      does not contain the two theorems. They are proposed as variants for that file. The
+      definition primeGap in Solution.lean is a verbatim copy from
+      FormalConjecturesForMathlib/NumberTheory/PrimeGap.lean at this commit.
+  - id: "https://github.com/grandchallenge/MATH-PROGRAMME/issues/2523"
+    relationship: other
+    note: >-
+      A comment in this issue reports Lean proofs of finite identities that pair consecutive
+      terms of the series. It has no statement about convergence and no bound for E(x). It is the
+      closest earlier work that the search of 2026-12-16 found.
+
+status:
+  scope: >-
+    Two conditional theorems. Each has a bound for E(x) as a hypothesis. These bounds are
+    hypotheses of the theorems, not axioms. No bound of this kind is known, and Erdős Problem 15
+    is not formalized as solved. The proof of the bound (3.1) under the Hardy–Littlewood
+    conjecture is not part of this repository. Solution.lean also proves five statements that the
+    Challenge does not list: the equivalence with the gap series, the block identity, a van der
+    Corput inequality and two forms of the Bonferroni type inequality of the paper (Lemma 3.1).
+    The manuscript and the script in the directory paper/ are not formalized, apart from the
+    statements above, and they are not part of the entry. On 2026-12-16 we searched the Palomar
+    registry (all 2,893 results, revision 2859) and public GitHub code, issues and repositories
+    for earlier formal proofs of these statements. We found none.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["Claude Fable 5.2"]
+      framework: "Claude Code"
+      tool_setup: >-
+        An AI agent in Claude Code did the mathematical work and the Lean work. Claude Fable 5.2
+        read the paper, chose the statements, wrote the Lean statements and proofs on Lean
+        v4.33.1, ported them to Lean v4.36.0 and prepared this repository.
+  notes: >-
+    Adam Haytoumi directed the work. AI agents chose the statements to formalize, designed the
+    proof and wrote all Lean code. AI agents also wrote the manuscript and the script in the
+    directory paper/.
+
+fidelity:
+  divergences: >-
+    Statement. (1) The hypothesis bounds the sum of (-1)^pi(m) over 2 <= m < x, for integers x.
+    The sum in (3.1) is over n <= x. The two sums differ by at most 2, so the two forms of the
+    hypothesis are equivalent, with other constants. (2) The exponent is 1 + delta for any
+    delta > 0; the paper has 1.1. (3) Erdos15.erdos_15.variants.of_parity_bound, with a general
+    nonincreasing function phi, is not stated in the paper. (4) Primes are indexed from 0, and
+    the conclusion is the convergence of the partial sums, as in Erdos15.erdos_15 of
+    formal-conjectures. (5) Lean conventions: x / 0 = 0 and log 0 = log 1 = 0, so the terms
+    m = 0 and m = 1 of the series sum phi(m) / (m log m) are 0. The hypotheses concern only large
+    x. Proof. (6) The paper deduces the convergence of the series sum (-1)^pi(n) / (n log n)
+    (Question 1.2) from (3.1) by summation by parts. Then it uses the equivalence of Questions
+    1.1 and 1.2 (Section 2), which it proves with the prime number theorem. The Lean proof does
+    not use Question 1.2. It applies summation by parts to the series sum (-1)^n n (p_{n+1} -
+    p_n) / (p_n p_{n+1}), which is equivalent to the series of Erdős by the identity (2.2) and
+    the alternating series test. (7) The Lean proof uses Chebyshev's bound and Bertrand's
+    postulate in place of the prime number theorem.
+
+review:
+  status: "agent-reviewed"
+  notes: >-
+    The Lean kernel checked the proofs. An AI agent compared the Lean statements with the bound
+    (3.1) and with Sections 2 and 3 of the paper. It ran the soundness checks of the README:
+    build, source scan, axiom report, comparison of the elaborated statements, Comparator,
+    con-ron, NanoDa and leanchecker. No independent human mathematical review.
+
+alignment:
+  namespace: "Erdos15"
+  statements:
+    - source: "Tao, Section 3: the bound (3.1) implies the convergence of the series"
+      lean: "Erdos15.erdos_15.variants.of_parity_bound_loglog"
+      module: "Solution"
+      status: "proved"
+      note: "For every exponent 1 + delta > 1, with another proof. See fidelity.divergences."
+    - source: "General form of the same step; not stated in the paper"
+      lean: "Erdos15.erdos_15.variants.of_parity_bound"
+      module: "Solution"
+      status: "proved"
+      note: >-
+        The hypothesis is |E(x)| <= x phi(x) for all large x, with phi >= 0 nonincreasing and
+        sum phi(m) / (m log m) convergent.
+    - source: "Tao, Section 2: the identity (2.2) and the alternating series test"
+      lean: "Erdos15.erdos_15.variants.iff_gap_series"
+      module: "Solution"
+      status: "adapted"
+      note: >-
+        The series of Erdős converges if and only if the series sum (-1)^n n (p_{n+1} - p_n) /
+        (p_n p_{n+1}) converges. The paper uses the identity (2.2) to prove the equivalence of
+        Questions 1.1 and 1.2. It does not state this equivalence. Not a theorem of the
+        Challenge.
+    - source: "Tao, Lemma 3.1"
+      lean: "Erdos15.neg_one_pow_mul_sum_sub_nonneg"
+      module: "Solution"
+      status: "proved"
+      note: "Both parities of r in one inequality. Not a theorem of the Challenge."
